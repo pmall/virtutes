@@ -1,0 +1,30 @@
+# The Python version and packages the tools and notebooks need, managed with uv (README.md, "Setting up").
+# uv.lock, written by uv, records the exact version and checksum of every package.
+[project]
+name = "virtutes-herbarum"
+version = "0"
+description = "Tools and notebooks of the Virtutes Herbarum project"
+requires-python = "==3.13.*"  # 3.13, not newer: kraken 7.1.1 requires Python < 3.14
+dependencies = [
+    "pillow==12.1.1",    # tools/page_images.py, tools/viewer.py: the page images
+    "eynollah==0.10.1",  # finds the layout of a printed page (docs/Scan_to_viewer_flow.md, step 2)
+    "kraken==7.1.1",     # reads the lines (step 4); finds the lines of a manuscript
+    "torch",             # needed by kraken; taken from the CPU-only index below
+    "torchvision",       # needed by kraken; taken from the CPU-only index below
+    "marimo==0.26.0",    # the notebooks, one per book
+]
+
+[tool.uv]
+package = false
+
+# PyTorch without NVIDIA GPU support: the default build adds several GB of GPU libraries
+# that a computer without an NVIDIA card cannot use. A GPU server needs this changed.
+# (eynollah lists NVIDIA libraries among its own requirements; it runs without a card.)
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true

@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""Make the viewer of a version: each page image with a box around each line, its text beside it.
+
+Usage, from the workspace folder:
+    uv run tools/viewer.py <version folder> [<title>]
+
+Reads the version's final file (works/<version>/final/lines.jsonl, tools/final_file.py) and
+its page images (work/pages/<page>.png). Writes works/<version>/viewer/ (not in git: made
+again by this script):
+    index.html     one HTML file holding the book's lines and their text, opened by a double
+                   click: no server, nothing to install, no internet
+    <page>.jpg     the pages, reduced to 1,600 pixels wide
+The folder can be copied or sent as it is (a zip) to anyone with a web browser.
+
+The pages shown are those that have lines in the final file, in its order. Left, the page
+image and a box around each line; right, the text, block by block, each block with its kind
+(SegmOnto names). Passing the mouse over a line on one side brings it to the same height on
+the other; a click does so also near the top and bottom of the page.
+
+The viewer is where a person judges a reading (docs/Scan_to_viewer_flow.md).
+
+In a notebook:
+    from viewer import make_viewer
+"""
+import html, json, sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from final_file import FILE, read
+
+ROOT = Path(__file__).resolve().parents[1]
+WIDTH = 1600
+
+PAGE = """<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+:root { --bg:#fbfaf7; --ink:#222; --muted:#6b6b6b; --rule:#ddd; --hi:#ffd54a;
+  --MainZone:#2f6fdb; --MarginTextZone:#d9342b; --RunningTitleZone:#1f9440; --NumberingZone:#1f9440;
+  --QuireMarksZone:#1f9440; --DropCapitalZone:#8e3fb5; --GraphicZone:#8e3fb5; --other:#e08a00; }
+* { box-sizing:border-box; }
+body { margin:0; font:15px/1.45 Georgia, "Times New Roman", serif; color:var(--ink); background:var(--bg); }
+header { position:sticky; top:0; z-index:5; background:#fff; border-bottom:1px solid var(--rule); padding:8px 16px;
+  display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; font-family:system-ui, sans-serif; font-size:14px; }
+header h1 { font-size:16px; margin:0; font-weight:600; }
+.pages button { font:inherit; border:1px solid var(--rule); background:#fff; border-radius:4px; padding:2px 8px; cursor:pointer; }
+.pages button.on { background:var(--ink); color:#fff; border-color:var(--ink); }
+label { color:var(--muted); cursor:pointer; }
+.fig { width:100%; color:var(--muted); font-size:13px; }
+main { display:flex; height:calc(100vh - 76px); }
+#imgpane { flex:1 1 55%; overflow:auto; background:#eee; position:relative; padding-bottom:80vh; }
+#imgwrap { position:relative; margin:0 auto; }
+#imgwrap img { display:block; width:100%; height:auto; }
+#imgwrap svg { position:absolute; inset:0; width:100%; height:100%; }
+svg rect { fill:transparent; stroke-width:3; cursor:pointer; vector-effect:non-scaling-stroke; }
+svg rect.on { fill:rgba(255,213,74,.45); stroke-width:4; }
+.noboxes svg rect { stroke:transparent !important; }
+.noboxes svg rect.on { stroke:#000 !important; }
+#textpane { flex:1 1 45%; overflow:auto; padding:12px 20px 80vh; border-left:1px solid var(--rule); background:#fff; }
+.block { margin:0 0 14px; padding-left:10px; border-left:4px solid var(--c); }
+.block h3 { margin:0 0 2px; font:600 12px system-ui, sans-serif; color:var(--c); text-transform:uppercase; letter-spacing:.04em; }
+.ln { padding:1px 4px; border-radius:3px; cursor:pointer; white-space:pre-wrap; min-height:1.45em; }
+.ln.HeadingLine { font-weight:600; }
+.ln:hover, .ln.on { background:var(--hi); }
+@media (max-width: 800px) { main { flex-direction:column; height:auto; } #imgpane, #textpane { flex:none; height:70vh; } }
+</style></head>
+<body>
+<header>
+  <h1>__TITLE__</h1>
+  <span class="pages" id="pages"></span>
+  <label><input type="checkbox" id="boxes" checked> boxes on the image</label>
+  <div class="fig">Left: the scan, a box around each line. Right: its text, block by block. Pass the mouse over a line on either side: the other side moves so that the line stands at the same height.</div>
+</header>
+<main><div id="imgpane"><div id="imgwrap"><img id="img" alt="page image"><svg id="svg"></svg></div></div>
+<div id="textpane"></div></main>
+<script>
+const BOOK = __DATA__;
+const NAMES = {MainZone:"Main text", MarginTextZone:"Margin text", RunningTitleZone:"Running head", NumberingZone:"Page number",
+  QuireMarksZone:"Quire marks", DropCapitalZone:"Large initial", GraphicZone:"Figure", TitlePageZone:"Title page", TableZone:"Table"};
+const $ = id => document.getElementById(id);
+function show(n) {
+  const p = BOOK.pages[n];
+  document.querySelectorAll(".pages button").forEach((b, k) => b.classList.toggle("on", k === n));
+  $("img").src = p.image;
+  $("svg").setAttribute("viewBox", `0 0 ${p.width} ${p.height}`);
+  $("svg").innerHTML = ""; $("textpane").innerHTML = "";
+  let block = null, last = null;
+  p.lines.forEach((l, k) => {
+    const c = `var(--${l.zone in NAMES && l.zone !== "TitlePageZone" && l.zone !== "TableZone" ? l.zone : "other"})`;
+    if (l.block !== last) {
+      block = document.createElement("div"); block.className = "block"; block.style.setProperty("--c", c);
+      const h = document.createElement("h3"); h.textContent = NAMES[l.zone] || l.zone; block.appendChild(h);
+      $("textpane").appendChild(block); last = l.block;
+    }
+    const d = document.createElement("div"); d.className = "ln " + l.line; d.id = "t" + k; d.textContent = l.text;
+    d.onmouseenter = () => hi(k, "text"); d.onclick = () => hi(k, "text", true);
+    block.appendChild(d);
+    if (l.box) {
+      const r = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+      const [x, y, w, h] = l.box; Object.entries({x, y, width:w, height:h, id:"r" + k}).forEach(([a, v]) => r.setAttribute(a, v));
+      r.style.stroke = c; r.onmouseenter = () => hi(k, "img"); r.onclick = () => hi(k, "img", true);
+      $("svg").appendChild(r);
+    }
+  });
+  location.hash = p.name;
+}
+function hi(k, from, click) {
+  document.querySelectorAll(".on").forEach(e => { if (!e.closest(".pages")) e.classList.remove("on"); });
+  const t = $("t" + k), r = $("r" + k);
+  t && t.classList.add("on"); r && r.classList.add("on");
+  if (!t || !r) return;
+  // the other side scrolls so that the line stands at the same height on both sides
+  const top = (el, pane) => el.getBoundingClientRect().top - $(pane).getBoundingClientRect().top;
+  const [mine, other, el, oel] = from === "text" ? ["textpane", "imgpane", t, r] : ["imgpane", "textpane", r, t];
+  $(other).scrollTop += top(oel, other) - top(el, mine);
+  // near the top or bottom the other side cannot move far enough: on a click, this side moves the rest
+  if (click) $(mine).scrollTop += top(el, mine) - top(oel, other);
+}
+BOOK.pages.forEach((p, n) => { const b = document.createElement("button"); b.textContent = p.name; b.onclick = () => show(n); $("pages").appendChild(b); });
+$("boxes").onchange = e => document.body.classList.toggle("noboxes", !e.target.checked);
+const start = BOOK.pages.findIndex(p => "#" + p.name === location.hash);
+show(start < 0 ? 0 : start);
+</script></body></html>
+"""
+
+
+def make_viewer(version, title=None):
+    """Write works/<version>/viewer/ from the version's final file and page images; return index.html."""
+    from PIL import Image
+    Image.MAX_IMAGE_PIXELS = None
+    vdir = ROOT / "works" / Path(version).name
+    folder = vdir / "viewer"
+    folder.mkdir(parents=True, exist_ok=True)
+    pages = {}
+    for row in read(vdir / FILE):
+        pages.setdefault(row["page"], []).append(row)
+    book = {"title": title or vdir.name, "pages": []}
+    for name, rows in pages.items():
+        im = Image.open(vdir / "work" / "pages" / f"{name}.png")
+        scale = WIDTH / im.width
+        jpg = folder / f"{name}.jpg"
+        if not jpg.exists():
+            im.convert("RGB").resize((WIDTH, round(im.height * scale)), Image.LANCZOS).save(jpg, quality=82)
+        lines = [{"block": r["block"], "zone": r["zone"], "line": r["line"], "text": r["text"],
+                  "box": [round(v * scale) for v in r["box"]] if r["box"] else None} for r in rows]
+        book["pages"].append({"name": name, "image": jpg.name, "width": WIDTH, "height": round(im.height * scale),
+                              "lines": lines})
+    data = json.dumps(book, ensure_ascii=False).replace("</", "<\\/")
+    index = folder / "index.html"
+    index.write_text(PAGE.replace("__TITLE__", html.escape(book["title"])).replace("__DATA__", data), encoding="utf-8")
+    return index
+
+
+if __name__ == "__main__":
+    if len(sys.argv) not in (2, 3):
+        sys.exit(__doc__)
+    index = make_viewer(*sys.argv[1:])
+    print(index.relative_to(ROOT))

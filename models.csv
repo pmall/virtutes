@@ -1,0 +1,3 @@
+name,role,file,bytes,md5,address
+eynollah layout models (v0.9.1),layout,models_inference_layout_v0_9_1.zip,1847700967,e4c23fa7deab88f736c2b7354ce28d5e,https://doi.org/10.5281/zenodo.21381102
+PP-OCRv6 (medium),reading,medium.safetensors,63779644,e3411a453ce3b9e9efae3f8631d85762,https://doi.org/10.5281/zenodo.21788410

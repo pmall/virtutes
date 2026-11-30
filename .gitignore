@@ -1,0 +1,28 @@
+# In a version folder, git keeps the notebook and metadata/ only. Everything else is fetched
+# again (source/: addresses and checksums in metadata/sources.csv) or made again by the
+# notebook (docs/Folder_structure.md). The small records the libraries give with a download
+# are kept.
+works/*/source/*
+!works/*/source/*.json
+!works/*/source/*_pages.csv
+works/*/work/
+works/*/final/
+works/*/viewer/
+
+# The model files, fetched by tools/models.py (models.csv gives their address and checksum)
+models/
+
+# Article PDFs: publishers' copyright (listed in references/README.md)
+references/*.pdf
+
+# The Python environment, made by "uv sync" (README.md, "Setting up")
+.venv/
+
+# Unfinished downloads, Python and editor leftovers
+*.part
+*.parts/
+__pycache__/
+*.pyc
+__marimo__/
+.~lock.*
+.DS_Store
