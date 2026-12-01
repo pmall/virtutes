@@ -39,6 +39,7 @@ Name: `<work number>_<Work>_<slot>_<editor or place>_<year>`, for example `5_Mat
         eynollah/<page>.xml      eynollah's layout (PAGE XML)
         kraken_in/<page>.xml     the same, adapted for Kraken
         kraken/<page>.xml        Kraken's reading (ALTO)
+        samples/                 the sample pages of the selection and their viewer (tools/sample_pages.py)
     final/lines.jsonl        the final file: one row per line of text
     viewer/                  the viewer: index.html and the reduced page images
 ```
