@@ -124,15 +124,17 @@ show(start < 0 ? 0 : start);
 """
 
 
-def make_viewer(version, title=None):
-    """Write works/<version>/viewer/ from the version's final file and page images; return index.html."""
+def make_viewer(version, title=None, lines=FILE, folder="viewer"):
+    """Write works/<version>/viewer/ from the version's final file and page images; return index.html.
+    lines and folder, relative to the version folder, are changed only for the sample pages of
+    the selection (tools/sample_pages.py)."""
     from PIL import Image
     Image.MAX_IMAGE_PIXELS = None
     vdir = ROOT / "works" / Path(version).name
-    folder = vdir / "viewer"
+    folder = vdir / folder
     folder.mkdir(parents=True, exist_ok=True)
     pages = {}
-    for row in read(vdir / FILE):
+    for row in read(vdir / lines):
         pages.setdefault(row["page"], []).append(row)
     book = {"title": title or vdir.name, "pages": []}
     for name, rows in pages.items():
