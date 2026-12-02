@@ -32,6 +32,7 @@ PAGE XML and ALTO are the two usual formats for the text of a page with its plac
 - **Only step 3 is the same for every book**, and it holds nothing but what Kraken needs. Every fix and every naming is done in step 5, which is by definition proper to its book: it is written for that book, in that book's notebook, and no general form is sought for it.
 - **One final file, in the same format for any book.** This is where all the ways meet: whatever the library delivered, every book ends in this one format, and the viewer and the later steps know no other.
 - **Git holds the notebook, not what it makes.** The notebook makes everything again from the source files. Of the files produced, only the final file has its checksum recorded.
+- **For a printed book read on our side, eynollah always finds the layout; the reading model fits the book's language and script.** The model pinned in [`models.csv`](../models.csv) is not the only possible one: another (for Greek, for instance) is first tried on a few pages and judged in the viewer before a whole book is read with it.
 - **Large initials are left alone.** Eynollah makes a large initial a block of its own, so the line beside it starts without its first letter. This is not an error to mend.
 - **The viewer is the evaluation.** A person looking at the page and the text decides whether a reading is good. A transcription written by an AI is not accurate enough to judge by.
 
