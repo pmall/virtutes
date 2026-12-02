@@ -63,13 +63,14 @@ The point of a library's text is that nothing is run on our side: eynollah and K
 3. **Check the first-ranked copy on its sample pages**: download only those pages and the library's text, not the whole book. Check that the scans are good enough and that the library's text is usable, and make the viewer of the sample pages from the library's text for a person to judge. Only without a usable library text is the layout step run on the sample pages.
 4. **If it passes, it is the final selection for the slot**, and only then is the whole book downloaded. If not, record why and check the next: the other copies of the same version first, then the next version in rank order, until a copy passes.
 5. **Only if no copy of any candidate has a usable and good enough text** does the slot go to our own reading: the candidates are ranked again without rule 4.1, and the first whose scans are good enough is read with eynollah and Kraken.
+6. **The version for our own reading is chosen for every slot, ahead of need**, by step 5, even when a library text is taken: if that text is later judged not good enough, the slot's fallback is ready. It is often the same version.
 
 A check that cannot be done (site blocked, server down) is retried another way (for example with a browser) or reported as open, never assumed.
 
 **Record.** The candidates are the rows of the edition map; no table of all candidates is kept. The selection file, `works/Pilot_selected_versions.csv`, has one row per version of the first selection and slot (a bilingual book filling two slots has two rows), plus one row for each candidate that would rank above the final choice but was left out of the first selection, and one row with an empty version for a slot left empty:
 
 ```
-work_no,work,slot,version,language,copy,link,image_px,line_px,library_text,way,rights,download,final,reason,note
+work_no,work,slot,version,language,copy,link,image_px,line_px,library_text,way,rights,download,final,library_reading,own_reading,note
 ```
 
 | Column | Content |
@@ -83,8 +84,9 @@ work_no,work,slot,version,language,copy,link,image_px,line_px,library_text,way,r
 | way | `library text` or `own reading` (rule 5), once checked |
 | rights | The rights on the text and on the images |
 | download | Size to download |
-| final | `yes` for the final selection of the slot, otherwise empty |
-| reason | For every copy tested, what was checked and the result; for the final selection, the rule that decided; for another row, why it was left out or not taken, with sources; for an empty slot, why no version qualifies |
+| final | `yes` for the version taken for the slot, otherwise empty |
+| library_reading | The choice for the library's text (steps 3 and 4): for every copy tested, what was checked and the result; for the final selection, the rule that decided; for another row, why it was left out or not taken, with sources; for an empty slot, why no version qualifies |
+| own_reading | The choice for a reading of our own (step 6): for the version that would be read, why it is the best fit; for a version ranking above it, why it would not be read; empty otherwise. A version left out for want of a copy is left out for both |
 
 ## Presenting the result
 
@@ -93,4 +95,4 @@ One table, one row per work:
 | Work | Original | English | French |
 |---|---|---|---|
 
-Each cell names the chosen version and the way it takes, or says why the slot is empty.
+Each cell names the chosen version and the way it takes, and the version for our own reading when it is another; or it says why the slot is empty.
