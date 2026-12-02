@@ -21,7 +21,7 @@ One notebook per book does everything in order (a marimo notebook: a notebook ke
 
 Two other ways into step 5:
 
-- **A book whose scans come with a good text placed on them** (ALTO, hOCR, DjVu XML or another format from the library) skips steps 2 to 4.
+- **A book whose scans come with a good text placed on them** (ALTO, hOCR, DjVu XML or another format from the library) skips steps 2 to 4. The kinds of its blocks and lines are those the library gives, renamed with SegmOnto; none is guessed (see "The library's names of blocks and lines" below).
 - **A manuscript** has its lines found and read by Kraken alone, with its author's line finder Orli, in place of steps 2 to 4.
 
 PAGE XML and ALTO are the two usual formats for the text of a page with its places on the image. SegmOnto is a shared list of names for the parts of a page.
@@ -59,6 +59,32 @@ One file per book, `final/lines.jsonl`: plain text, one row per line of text, in
 | `from` | The identifiers of the line or lines it comes from in the tool's or the library's file |
 
 The file holds no date, no path and no identifier of a run, so that the same content always gives the same file and the same checksum. The outline of each line and the place of each letter are not copied into it: they stay in the tool's file, found again through `from`.
+
+## The library's names of blocks and lines
+
+A book read by its library comes with the file its OCR wrote, which names the parts of the page. That file is downloaded and checked like the scans, and step 5 takes from it every line, its place, its text and its kind. Only the name of the kind is changed, into SegmOnto, by one table, the same for every book ([`tools/library_layout.py`](../tools/library_layout.py)). Where the library gives no kind, the line is main text, and nothing more is guessed. A kind not in the table stops the notebook until it is added.
+
+Internet Archive gives two such files, according to the OCR that read the item:
+
+| The library's file | The library's name | Zone | Line |
+|---|---|---|---|
+| ABBYY FineReader (`_abbyy.gz`) | Text block, no role given (older files) | `MainZone` | `DefaultLine` |
+| | paragraph "text" | `MainZone` | `DefaultLine` |
+| | paragraph "heading" | `MainZone` | `HeadingLine` |
+| | paragraph "rt" (running title) | `RunningTitleZone` | `DefaultLine` |
+| | paragraph "footnote" | `MarginTextZone:note` | `DefaultLine` |
+| | paragraph "pictureCaption" | `GraphicZone` | `HeadingLine` |
+| | paragraph "tableCaption" | `TableZone` | `HeadingLine` |
+| | paragraph "contents" | `CustomZone:contents` | `DefaultLine` |
+| | paragraph "other" | `CustomZone:other` | `DefaultLine` |
+| | Table block | `TableZone` | `DefaultLine` |
+| | drop capital (first letters of a paragraph) | `DropCapitalZone` | `DropCapitalLine` |
+| Tesseract (`_hocr.html`) | `ocr_line` | `MainZone` | `DefaultLine` |
+| | `ocr_header` | `MainZone` | `HeadingLine` |
+| | `ocr_caption` | `GraphicZone` | `HeadingLine` |
+| | `ocr_textfloat` (text outside the flow of the page) | `CustomZone:textfloat` | `DefaultLine` |
+
+The SegmOnto guidelines decide the doubtful cases: a caption is part of its figure's zone and its line is a heading line; a footnote is text in a margin, the lower one; a table of contents is in most cases not a table; a kind SegmOnto has no name for is a `CustomZone` with the library's name as subtype. A block of the final file is the library's block, cut in two where the zone changes inside it. Pictures and separators hold no text and give no row. An item that has both files is taken from ABBYY's: its hOCR is made from it and names nothing.
 
 ## The tools
 

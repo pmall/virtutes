@@ -15,7 +15,11 @@ main text to the next (the median over the book, in pixels of the page images), 
 of Greek letters: an OCR not set to Greek reads Greek type as Latin letters, which makes a Greek
 text unusable although every other check passes.
 
-In a notebook:
+It serves the selection of a copy (skills/select-and-download, step 3; tools/sample_pages.py).
+The DjVu XML names no part of the page: a book's notebook reads the library's file that does
+(tools/library_layout.py).
+
+From another script:
     from djvu_xml import pages      # the pages of the file, each with its lines
     from djvu_xml import report     # the checks, as the command prints them
 """

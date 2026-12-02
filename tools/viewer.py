@@ -76,7 +76,8 @@ svg rect.on { fill:rgba(255,213,74,.45); stroke-width:4; }
 <script>
 const BOOK = __DATA__;
 const NAMES = {MainZone:"Main text", MarginTextZone:"Margin text", RunningTitleZone:"Running head", NumberingZone:"Page number",
-  QuireMarksZone:"Quire marks", DropCapitalZone:"Large initial", GraphicZone:"Figure", TitlePageZone:"Title page", TableZone:"Table"};
+  QuireMarksZone:"Quire marks", DropCapitalZone:"Large initial", GraphicZone:"Figure", TitlePageZone:"Title page", TableZone:"Table",
+  CustomZone:"Other"};
 const $ = id => document.getElementById(id);
 function show(n) {
   const p = BOOK.pages[n];
@@ -86,10 +87,11 @@ function show(n) {
   $("svg").innerHTML = ""; $("textpane").innerHTML = "";
   let block = null, last = null;
   p.lines.forEach((l, k) => {
-    const c = `var(--${l.zone in NAMES && l.zone !== "TitlePageZone" && l.zone !== "TableZone" ? l.zone : "other"})`;
+    const [base, sub] = l.zone.split(":");   // a SegmOnto zone, with its subtype if any
+    const c = `var(--${base in NAMES && base !== "TitlePageZone" && base !== "TableZone" ? base : "other"})`;
     if (l.block !== last) {
       block = document.createElement("div"); block.className = "block"; block.style.setProperty("--c", c);
-      const h = document.createElement("h3"); h.textContent = NAMES[l.zone] || l.zone; block.appendChild(h);
+      const h = document.createElement("h3"); h.textContent = (NAMES[base] || base) + (sub ? ": " + sub : ""); block.appendChild(h);
       $("textpane").appendChild(block); last = l.block;
     }
     const d = document.createElement("div"); d.className = "ln " + l.line; d.id = "t" + k; d.textContent = l.text;
