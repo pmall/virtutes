@@ -20,9 +20,9 @@ def _():
 @app.cell
 def _(mo):
     mo.md(r"""
-    # Circa instans, Latin: Venice 1497
+    # Circa instans, Latin: Lyon 1525
 
-    *Liber de simplici medicina dictus Circa instans*, in the volume of Serapion's *Practica* (Breviarium), Venice, Bonetus Locatellus for Octavianus Scotus, 16 December 1497, the first printing of the *Circa instans*. Copy of the Bayerische Staatsbibliothek (`bsb00061068`, public domain), served page by page by IIIF. The *Circa instans* is images 375 to 425 of the volume's 433 (image 375 opens it; image 426 is the volume's index): only images 375 to 426 are downloaded.
+    *Liber de simplici medicina … dictus Circa instans*, in the volume of Serapion's *Practica*, Lyon, Jacques Myt, 20 March 1525. Copy of the Bayerische Staatsbibliothek (`bsb10166434`; no copyright, non-commercial use), served page by page by IIIF. The *Circa instans* is images 441 to 503 of the volume's 548 (image 441: "Incipit liber de simplici medicina … dictus circa instans"; image 504 is blank, image 505 opens the *Thesaurus pauperum*): only images 441 to 504 are downloaded. Printed in two columns, which the library's OCR keeps apart (1% of lines run across both).
 
     The library gives its text placed on the scans, one OCR file (hOCR) per page, in the pixels of the
     page images. It is brought to the final file as it is; only the kinds of its lines are named
@@ -36,9 +36,9 @@ def _(mo):
 
 @app.cell
 def _():
-    IDENT = "bsb00061068"           # the Bayerische Staatsbibliothek's identifier
-    FIRST, LAST = 375, 426          # images of the volume holding the Circa instans
-    PAGES = [375, 385, 395, 405, 415]  # images of the volume; None for the whole of FIRST to LAST
+    IDENT = "bsb10166434"           # the Bayerische Staatsbibliothek's identifier
+    FIRST, LAST = 441, 504          # images of the volume holding the Circa instans
+    PAGES = [441, 455, 470, 485, 500]  # images of the volume; None for the whole of FIRST to LAST
     return FIRST, IDENT, LAST, PAGES
 
 
@@ -89,7 +89,7 @@ def _(VDIR, checksum, mo, rows):
     # Step 6. The viewer.
     from viewer import make_viewer
 
-    _index = make_viewer(VDIR, "Circa instans, Latin: Venice 1497")
+    _index = make_viewer(VDIR, "Circa instans, Latin: Lyon 1525")
     mo.md(f"{len(rows)} lines, final file md5 `{checksum}`. Viewer: `{_index.relative_to(VDIR.parents[1])}`")
     return
 
