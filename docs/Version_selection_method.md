@@ -67,7 +67,7 @@ The point of a library's text is that nothing is run on our side: eynollah and K
 
 A check that cannot be done (site blocked, server down) is retried another way (for example with a browser) or reported as open, never assumed.
 
-**Record.** The candidates are the rows of the edition map; no table of all candidates is kept. The selection file, `works/Pilot_selected_versions.csv`, has one row per version of the first selection and slot (a bilingual book filling two slots has two rows), plus one row for each candidate that would rank above the final choice but was left out of the first selection, and one row with an empty version for a slot left empty:
+**Record.** The candidates are the rows of the edition map; no table of all candidates is kept. The selection file, `works/Pilot_selected_versions.csv`, has one row per version of the first selection and slot (a bilingual book filling two slots has two rows), and one row with an empty version for a slot left empty. A version without a copy that can be downloaded in full cannot be selected and has no row: it stays in the edition map only. While a search for such a copy is not finished (a library not searched or not reached), it is an open check in `WIP.md`.
 
 ```
 work_no,work,slot,version,language,copy,link,image_px,line_px,library_text,way,rights,download,final,library_reading,own_reading,note
@@ -85,8 +85,8 @@ work_no,work,slot,version,language,copy,link,image_px,line_px,library_text,way,r
 | rights | The rights on the text and on the images |
 | download | Size to download |
 | final | `yes` for the version taken for the slot, otherwise empty |
-| library_reading | The choice for the library's text (steps 3 and 4): for every copy tested, what was checked and the result; for the final selection, the rule that decided; for another row, why it was left out or not taken, with sources; for an empty slot, why no version qualifies |
-| own_reading | The choice for a reading of our own (step 6): for the version that would be read, why it is the best fit; for a version ranking above it, why it would not be read; empty otherwise. A version left out for want of a copy is left out for both |
+| library_reading | The choice for the library's text (steps 3 and 4): for every copy tested, what was checked and the result; for the final selection, the rule that decided; for another row, why it was not taken, with sources; for an empty slot, why no version qualifies |
+| own_reading | The choice for a reading of our own (step 6): for the version that would be read, why it is the best fit; for a version ranking above it, why it would not be read; empty otherwise |
 
 ## Presenting the result
 
