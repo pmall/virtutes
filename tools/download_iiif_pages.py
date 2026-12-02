@@ -9,12 +9,16 @@ The packing is fixed (same stored time and attributes for every image, no compre
 the same page images always give the same archive, with the same checksum: a researcher who
 runs this tool obtains the archive listed in metadata/sources.csv, provided the library
 still serves the same images.
-The zip is put in the version's list of source files, metadata/sources.csv.
+The zip is put in the version's list of source files, metadata/sources.csv. A zip already
+listed there and matching its checksum is not downloaded again.
 
 Usage, from the workspace folder:
-    uv run tools/download_iiif_pages.py <version folder> <identifier> <manifest URL> [--first N] [--last M]
+    uv run tools/download_iiif_pages.py <version folder> <identifier> <manifest URL> [--first N] [--last M] [--ocr]
 
     --first/--last   positions in the library's page list (1 = first image), inclusive
+    --ocr            download instead the library's OCR of each page (hOCR, given in the page list),
+                     packed the same way into <id>_hocr.zip (<nnnn>.hocr); a page without OCR is
+                     left out and listed in <id>_hocr_pages.csv with no size
 
 Example (Bayerische Staatsbibliothek):
     uv run tools/download_iiif_pages.py 6_Petit-Bauhin_original_1671 bsb10300968 \\
@@ -72,7 +76,22 @@ def pages(manifest):
     return out
 
 
+def ocr_url(canvas):
+    """The address of a page's OCR (hOCR) in a IIIF v2 page list, or None."""
+    also = canvas.get("seeAlso")
+    for a in (also if isinstance(also, list) else [also] if also else []):
+        if "hocr" in a.get("format", ""):
+            return a["@id"]
+    for o in canvas.get("otherContent", []):  # the Austrian National Library
+        for res in o.get("resources", []):
+            if res["resource"].get("format") == "text/html":
+                return res["resource"]["@id"]
+    return None
+
+
 def main(argv):
+    ocr = "--ocr" in argv
+    argv = [a for a in argv if a != "--ocr"]
     first = last = None
     for flag in ("--first", "--last"):
         if flag in argv:
@@ -87,47 +106,59 @@ def main(argv):
         sys.exit(__doc__)
     folder, ident, manifest_url = argv
     vdir = DATA / folder / "source"  # library files, kept as delivered
+    packed = f"{ident}_{'hocr' if ocr else 'jpg'}.zip"
+    if sources.problem(DATA / folder, packed, sources.listed(DATA / folder)) is None:
+        print(f"{folder}: {packed} already downloaded and verified", flush=True)
+        return
     work = vdir / f"{ident}.parts"
     work.mkdir(parents=True, exist_ok=True)
     mpath = vdir / f"{ident}_manifest.json"
     if not mpath.exists():
         get(manifest_url, mpath)
         time.sleep(PAUSE)
-    plist = pages(json.load(open(mpath, encoding="utf-8")))
+    manifest = json.load(open(mpath, encoding="utf-8"))
+    plist = pages(manifest)
+    if ocr:
+        plist = [(label, ocr_url(c)) for (label, _), c in zip(plist, manifest["sequences"][0]["canvases"])]
+    ext, kind = ("hocr", "hocr") if ocr else ("jpg", "jpg")
     a, b = (first or 1), (last or len(plist))
     print(f"{folder}/{ident}: pages {a}-{b} of {len(plist)}", flush=True)
     rows = []
     for n in range(a, b + 1):
         label, url = plist[n - 1]
-        out = work / f"{n:04d}.jpg"
+        out = work / f"{n:04d}.{ext}"
+        if url is None:
+            rows.append([n, label, "", "", ""])
+            continue
         if not (out.exists() and out.stat().st_size > 0):
             get(url, out)
             time.sleep(PAUSE)
         data = out.read_bytes()
-        assert data[:2] == b"\xff\xd8", f"not a JPEG: page {n}"
+        assert ocr or data[:2] == b"\xff\xd8", f"not a JPEG: page {n}"
         rows.append([n, label, url, len(data), hashlib.md5(data).hexdigest()])
         if (n - a + 1) % 50 == 0:
             print(f"  {n - a + 1}/{b - a + 1}", flush=True)
-    with open(vdir / f"{ident}_pages.csv", "w", newline="", encoding="utf-8") as f:
+    with open(vdir / f"{ident}{'_hocr' if ocr else ''}_pages.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["position", "label", "source_url", "bytes", "md5"])
         w.writerows(rows)
-    zpath = vdir / f"{ident}_jpg.zip"
+    rows_in = [r for r in rows if r[4]]
+    zpath = vdir / f"{ident}_{kind}.zip"
     with zipfile.ZipFile(zpath, "w", compression=zipfile.ZIP_STORED) as z:
-        for r in rows:
-            info = zipfile.ZipInfo(f"{r[0]:04d}.jpg", date_time=PACK_TIME)
+        for r in rows_in:
+            info = zipfile.ZipInfo(f"{r[0]:04d}.{ext}", date_time=PACK_TIME)
             info.external_attr = 0o600 << 16
             info.compress_type = zipfile.ZIP_STORED
-            z.writestr(info, (work / f"{r[0]:04d}.jpg").read_bytes())
-    want = {f"{r[0]:04d}.jpg": r[4] for r in rows}
+            z.writestr(info, (work / f"{r[0]:04d}.{ext}").read_bytes())
+    want = {f"{r[0]:04d}.{ext}": r[4] for r in rows_in}
     with zipfile.ZipFile(zpath) as z:
-        assert z.testzip() is None and len(z.namelist()) == len(rows)
+        assert z.testzip() is None and len(z.namelist()) == len(rows_in)
         for name in z.namelist():
             assert hashlib.md5(z.read(name)).hexdigest() == want[name], name
     shutil.rmtree(work)
     h = hashlib.md5(zpath.read_bytes()).hexdigest()
     sources.add(DATA / folder, zpath.name, zpath.stat().st_size, h, manifest_url)
-    print(f"  {ident}_jpg.zip: {len(rows)} images, {zpath.stat().st_size / 1e6:.0f} MB, all verified", flush=True)
+    print(f"  {zpath.name}: {len(rows_in)} files, {zpath.stat().st_size / 1e6:.0f} MB, all verified", flush=True)
 
 
 if __name__ == "__main__":

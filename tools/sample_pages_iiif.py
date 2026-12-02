@@ -10,9 +10,10 @@ between them, as a single reader would.
 
 Usage, from the workspace folder:
     uv run tools/sample_pages_iiif.py <version folder> <manifest URL> --check
-        reads the OCR of every page and prints the checks of docs/Version_selection_method.md
-        (line by line, pages without text, distance between the lines of the main text, the
-        text made for the size of its image); keeps nothing but the page list
+        prints the checks of docs/Version_selection_method.md over every page (line by line, pages
+        without text, distance between the lines of the main text, the text made for the size of
+        its image); reads the OCR from source/<id>_hocr.zip when it was downloaded
+        (tools/download_iiif_pages.py --ocr), otherwise from the library
     uv run tools/sample_pages_iiif.py <version folder> <manifest URL> --pages 50,150,380 [--volume 2]
         fetches those pages (positions in the library's page list, from 1) and makes their viewer;
         for a book in several volumes, run once per volume with --volume: the pages are named
@@ -25,14 +26,14 @@ Writes, in the version folder (not in git):
     work/samples/lines.jsonl           their lines, in the final file's format (no kinds)
     work/samples/viewer/index.html     the viewer of the sample pages
 """
-import io, json, re, statistics, sys, time, urllib.request
-from html.parser import HTMLParser
+import io, json, re, statistics, sys, time, urllib.request, zipfile
 from pathlib import Path
 
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from final_file import read, write
+from library_layout import read_hocr_page
 from viewer import make_viewer
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -72,40 +73,12 @@ def canvases(manifest):
     return out
 
 
-class _Hocr(HTMLParser):
-    """The page size, and the lines of an hOCR page: block, paragraph, box, text."""
-    def __init__(self):
-        super().__init__()
-        self.page = None; self.lines = []; self.stack = []; self.block = 0; self.par = 0
-    def handle_starttag(self, tag, attrs):
-        a = dict(attrs); cls = a.get("class", ""); title = a.get("title", "")
-        self.stack.append(cls)
-        b = BBOX.search(title)
-        if cls == "ocr_page" and b:
-            self.page = (int(b.group(3)), int(b.group(4)))
-        elif cls in ("ocrx_block", "ocr_carea"):
-            self.block += 1
-        elif cls == "ocr_par":
-            self.par += 1
-        elif cls in ("ocr_line", "ocr_header", "ocr_caption", "ocr_textfloat"):
-            box = [int(v) for v in b.groups()] if b else None
-            self.lines.append({"id": a.get("id") or str(len(self.lines) + 1), "block": self.block, "par": self.par,
-                               "box": [box[0], box[1], box[2] - box[0], box[3] - box[1]] if box else None, "words": []})
-        elif cls == "ocrx_word" and self.lines:
-            self.lines[-1]["words"].append("")
-    def handle_endtag(self, tag):
-        if self.stack:
-            self.stack.pop()
-    def handle_data(self, data):
-        if "ocrx_word" in self.stack and self.lines and self.lines[-1]["words"]:
-            self.lines[-1]["words"][-1] += data.strip()
-
-
 def read_hocr(data):
-    p = _Hocr(); p.feed(data.decode("utf-8", "replace"))
-    for l in p.lines:
-        l["text"] = " ".join(w for w in l.pop("words") if w)
-    return p.page, p.lines
+    """The size the page's text is made for, and its lines, each with its paragraph number (par)."""
+    size, lines = read_hocr_page(data)
+    for l in lines:
+        l["par"] = l["block"]
+    return size, lines
 
 
 def spacing(lines):
@@ -120,12 +93,20 @@ def spacing(lines):
     return statistics.median(gaps) if gaps else None
 
 
-def check(pages):
+def check(pages, local=None):
+    """The checks over every page; the OCR is read from `local` (the library's OCR packed by
+    tools/download_iiif_pages.py --ocr) when given, otherwise from the library."""
     sp, empty, nolines, misfit, total = [], [], 0, [], 0
+    have = set(local.namelist()) if local else None
     for n, (_, ocr, w, h) in enumerate(pages, 1):
+        if local is not None and f"{n:04d}.hocr" not in have:
+            continue  # a page outside the range downloaded, or without OCR (listed in <id>_hocr_pages.csv)
         if not ocr:
             empty.append(n); continue
-        size, lines = read_hocr(get(ocr)); time.sleep(PAUSE)
+        if local is not None:
+            size, lines = read_hocr(local.read(f"{n:04d}.hocr"))
+        else:
+            size, lines = read_hocr(get(ocr)); time.sleep(PAUSE)
         total += len(lines)
         if not any(l["text"] for l in lines):
             empty.append(n)
@@ -159,7 +140,9 @@ def main(argv):
         mpath.write_bytes(get(argv[1])); time.sleep(PAUSE)
     pages = canvases(json.load(open(mpath, encoding="utf-8")))
     if argv[2] == "--check":
-        return check(pages)
+        ident = re.search(r"(bsb\d+|[A-Z]*\+?Z\d+)", argv[1]).group(1).replace("+", "")
+        packed = vdir / "source" / f"{ident}_hocr.zip"
+        return check(pages, zipfile.ZipFile(packed) if packed.exists() else None)
     out_pages.mkdir(parents=True, exist_ok=True)
     rows = []
     for n in [int(x) for x in argv[3].split(",")]:

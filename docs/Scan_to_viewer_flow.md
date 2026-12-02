@@ -85,7 +85,7 @@ Internet Archive gives two such files, according to the OCR that read the item:
 | | `ocr_caption` | `GraphicZone` | `HeadingLine` |
 | | `ocr_textfloat` (text outside the flow of the page) | `CustomZone:textfloat` | `DefaultLine` |
 
-The SegmOnto guidelines decide the doubtful cases: a caption is part of its figure's zone and its line is a heading line; a footnote is text in a margin, the lower one; a table of contents is in most cases not a table; a kind SegmOnto has no name for is a `CustomZone` with the library's name as subtype. A block of the final file is the library's block, cut in two where the zone changes inside it. Pictures and separators hold no text and give no row. An item that has both files is taken from ABBYY's: its hOCR is made from it and names nothing.
+The SegmOnto guidelines decide the doubtful cases: a caption is part of its figure's zone and its line is a heading line; a footnote is text in a margin, the lower one; a table of contents is in most cases not a table; a kind SegmOnto has no name for is a `CustomZone` with the library's name as subtype. A block of the final file is the library's block, cut in two where the zone changes inside it. Pictures and separators hold no text and give no row. An item that has both files is taken from ABBYY's: its hOCR is made from it and names nothing. A library that serves its book page by page by IIIF gives one hOCR file per page (the Bayerische Staatsbibliothek); its lines take the same table, and those seen so far name nothing but the line, so all is main text.
 
 ## The tools
 

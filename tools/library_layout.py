@@ -13,13 +13,17 @@ its OCR wrote, which names the parts of the page. The boxes are in pixels of the
 - <name>_hocr.html, written by Tesseract, in hOCR. Each line has a class: ocr_line, ocr_header,
   ocr_caption (caption of a figure), ocr_textfloat (text outside the flow of the page).
 
+A library that serves single pages by IIIF (the Bayerische Staatsbibliothek) gives one hOCR file
+per page, in pixels of that page's image, packed by tools/download_iiif_pages.py --ocr into
+<id>_hocr.zip (<nnnn>.hocr is image nnnn of <id>_jpg.zip). Its lines have the same classes.
+
 SEGMONTO says what each of these kinds becomes in the final file (docs/Scan_to_viewer_flow.md,
 "The library's names of blocks and lines"): nothing else is decided here, no kind is guessed.
 A kind not in SEGMONTO stops the reading, so that it is added to the table, not passed over.
 
 In a notebook:
-    from library_layout import abbyy_pages, hocr_pages, rows
-    for page in abbyy_pages(path): ...    # or hocr_pages(path)
+    from library_layout import abbyy_pages, hocr_pages, hocr_zip_pages, rows
+    for page in abbyy_pages(path): ...    # or hocr_pages(path), hocr_zip_pages(path)
     rows(page, name)                      # its rows of the final file
 
 Each page is a dict: number (of the image in the archive), width, height, lines. Each line is a
@@ -28,7 +32,8 @@ kind (the library's name, e.g. "abbyy:Text/heading" or "hocr:ocr_header"), box, 
 runs of spaces made one, as in the DjVu XML).
 Not a command.
 """
-import gzip, re
+import gzip, re, zipfile
+from html.parser import HTMLParser
 import xml.etree.ElementTree as ET
 
 # The library's name -> (SegmOnto zone, SegmOnto line). Checked against the SegmOnto
@@ -127,6 +132,57 @@ def hocr_pages(path):
                               "box": [l, t, r - l, bt - t], "text": text})
         yield {"number": number, "width": width, "height": height, "lines": lines}
         el.clear()
+
+
+class _HocrPage(HTMLParser):
+    """One hOCR page, read as HTML (not every library's file is well-formed XML)."""
+    LINES = ("ocr_line", "ocr_header", "ocr_caption", "ocr_textfloat")
+
+    def __init__(self):
+        super().__init__()
+        self.size, self.lines, self.block, self.word = None, [], 0, False
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        cls, b = a.get("class", ""), _BBOX.search(a.get("title", ""))
+        if cls == "ocr_page" and b:
+            self.size = (int(b.group(3)), int(b.group(4)))
+        elif cls in ("ocr_carea", "ocrx_block"):
+            self.block += 1
+        elif cls in self.LINES:
+            l, t, r, bt = (int(v) for v in b.groups()) if b else (0, 0, 0, 0)
+            self.lines.append({"id": a.get("id") or str(len(self.lines) + 1), "block": self.block,
+                               "kind": f"hocr:{cls}", "box": [l, t, r - l, bt - t], "words": []})
+        self.word = cls == "ocrx_word"
+        if self.word and self.lines:
+            self.lines[-1]["words"].append("")
+
+    def handle_data(self, data):
+        if self.word and self.lines and self.lines[-1]["words"]:
+            self.lines[-1]["words"][-1] += data.strip()
+
+    def handle_endtag(self, tag):
+        self.word = False
+
+
+def read_hocr_page(data):
+    """The size the page's text is made for, and its lines (id, block, kind, box, text)."""
+    p = _HocrPage()
+    p.feed(data.decode("utf-8", "replace") if isinstance(data, bytes) else data)
+    for l in p.lines:
+        l["text"] = " ".join(w for w in l.pop("words") if w)
+    return p.size, p.lines
+
+
+def hocr_zip_pages(path):
+    """The pages of a zip of hOCR files, one per page (<nnnn>.hocr), in the order of their numbers."""
+    with zipfile.ZipFile(path) as z:
+        for name in sorted(z.namelist()):
+            number = int(name.split(".")[0])
+            size, lines = read_hocr_page(z.read(name))
+            for l in lines:
+                l["id"] = f"{number}/{l['id']}"
+            yield {"number": number, "width": size[0], "height": size[1], "lines": lines}
 
 
 def rows(page, name):
