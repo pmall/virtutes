@@ -128,8 +128,7 @@ show(start < 0 ? 0 : start);
 
 def make_viewer(version, title=None, lines=FILE, folder="viewer"):
     """Write works/<version>/viewer/ from the version's final file and page images; return index.html.
-    lines and folder, relative to the version folder, are changed only for the sample pages of
-    the selection (tools/sample_pages.py)."""
+    lines and folder are relative to the version folder."""
     from PIL import Image
     Image.MAX_IMAGE_PIXELS = None
     vdir = ROOT / "works" / Path(version).name

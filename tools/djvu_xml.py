@@ -9,15 +9,14 @@ image ("left,bottom,right,top"). A leaf the library left out of its access files
 Usage, from the workspace folder:
     uv run tools/djvu_xml.py <version folder> <file in source/> [<file> ...]
 
-prints, for the whole book, what docs/Version_selection_method.md asks of a library's text:
+prints, for the whole book:
 whether it goes line by line, the pages without any text, the distance from one line of the
 main text to the next (the median over the book, in pixels of the page images), and the share
-of Greek letters: an OCR not set to Greek reads Greek type as Latin letters, which makes a Greek
-text unusable although every other check passes.
+of Greek letters.
 
-It serves the selection of a copy (skills/select-and-download, step 3; tools/sample_pages.py).
-The DjVu XML names no part of the page: a book's notebook reads the library's file that does
-(tools/library_layout.py).
+The library's text is not used for the reading (docs/Version_selection_method.md, rule 2). Its
+boxes serve as a ruler: the distance between the lines tells, before any download, whether the
+scans of a copy are sharp enough (skills/select-and-download, step 2).
 
 From another script:
     from djvu_xml import pages      # the pages of the file, each with its lines

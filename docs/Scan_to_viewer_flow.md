@@ -1,6 +1,6 @@
 # From the scans of a book to its viewer
 
-How the scans of a chosen version become text that keeps its place on the page images, and a viewer where a person checks it. Which versions are chosen, and what makes scans or a library's text good enough: [`Version_selection_method.md`](Version_selection_method.md). Where the files are: [`Folder_structure.md`](Folder_structure.md).
+How the scans of a chosen version become text that keeps its place on the page images, and a viewer where a person checks it. Which versions are chosen, and what makes scans good enough: [`Version_selection_method.md`](Version_selection_method.md). Where the files are: [`Folder_structure.md`](Folder_structure.md).
 
 ## The aim
 
@@ -12,17 +12,14 @@ One notebook per book does everything in order (a marimo notebook: a notebook ke
 
 | Step | What it does | What it gives |
 |---|---|---|
-| 1 | Download the source files from the library and check them against their recorded checksums | The scans, and the library's text if it comes with one |
+| 1 | Download the source files from the library and check them against their recorded checksums | The scans |
 | 2 | **Layout.** Eynollah finds the blocks of each page, their kind, their lines and the reading order | One PAGE XML file per page |
 | 3 | **Adapting for Kraken.** The same for every book; nothing but what Kraken needs to read the file | One adapted PAGE XML file per page |
 | 4 | **Reading.** Kraken reads each line | One ALTO file per page |
-| 5 | **The book's own step.** From Kraken's ALTO, or from the library's text, to the final file: the fixes proper to this book, and the kinds of block and line named with SegmOnto | The final file |
+| 5 | **The book's own step.** From Kraken's ALTO to the final file: the fixes proper to this book, and the kinds of block and line named with SegmOnto | The final file |
 | 6 | **Viewer**, made from the final file and the page images | A web page opened in a browser |
 
-Two other ways into step 5:
-
-- **A book whose scans come with a good text placed on them** (ALTO, hOCR, DjVu XML or another format from the library) skips steps 2 to 4. The kinds of its blocks and lines are those the library gives, renamed with SegmOnto; none is guessed (see "The library's names of blocks and lines" below).
-- **A manuscript** has its lines found and read by Kraken alone, with its author's line finder Orli, in place of steps 2 to 4.
+Every printed book goes through all six steps: the text a library gives with its scans is not used ([`Version_selection_method.md`](Version_selection_method.md), rule 2). **A manuscript** has its lines found and read by Kraken alone, with its author's line finder Orli, in place of steps 2 to 4.
 
 PAGE XML and ALTO are the two usual formats for the text of a page with its places on the image. SegmOnto is a shared list of names for the parts of a page.
 
@@ -30,9 +27,9 @@ PAGE XML and ALTO are the two usual formats for the text of a page with its plac
 
 - **Adjust as little as possible.** No rule fits every book, so no attempt is made to mend every fault for all books at once.
 - **Only step 3 is the same for every book**, and it holds nothing but what Kraken needs. Every fix and every naming is done in step 5, which is by definition proper to its book: it is written for that book, in that book's notebook, and no general form is sought for it.
-- **One final file, in the same format for any book.** This is where all the ways meet: whatever the library delivered, every book ends in this one format, and the viewer and the later steps know no other.
+- **One final file, in the same format for any book.** Every book ends in this one format, and the viewer and the later steps know no other.
 - **Git holds the notebook, not what it makes.** The notebook makes everything again from the source files. Of the files produced, only the final file has its checksum recorded.
-- **For a printed book read on our side, eynollah always finds the layout; the reading model fits the book's language and script.** The model pinned in [`models.csv`](../models.csv) is not the only possible one: another (for Greek, for instance) is first tried on a few pages and judged in the viewer before a whole book is read with it.
+- **For a printed book, eynollah always finds the layout; the reading model fits the book's language and script.** The model pinned in [`models.csv`](../models.csv) is not the only possible one: another (for Greek, for instance) is first tried on a few pages and judged in the viewer before a whole book is read with it.
 - **Large initials are left alone.** Eynollah makes a large initial a block of its own, so the line beside it starts without its first letter. This is not an error to mend.
 - **The viewer is the evaluation.** A person looking at the page and the text decides whether a reading is good. A transcription written by an AI is not accurate enough to judge by.
 
@@ -57,35 +54,9 @@ One file per book, `final/lines.jsonl`: plain text, one row per line of text, in
 | `line` | The kind of the line, a SegmOnto line: `DefaultLine`, `HeadingLine`, `DropCapitalLine`, `InterlinearLine`… |
 | `box` | The place of the line on the page image: left, top, width, height, in pixels |
 | `text` | The text of the line |
-| `from` | The identifiers of the line or lines it comes from in the tool's or the library's file |
+| `from` | The identifiers of the line or lines it comes from in the tool's file |
 
 The file holds no date, no path and no identifier of a run, so that the same content always gives the same file and the same checksum. The outline of each line and the place of each letter are not copied into it: they stay in the tool's file, found again through `from`.
-
-## The library's names of blocks and lines
-
-A book read by its library comes with the file its OCR wrote, which names the parts of the page. That file is downloaded and checked like the scans, and step 5 takes from it every line, its place, its text and its kind. Only the name of the kind is changed, into SegmOnto, by one table, the same for every book ([`tools/library_layout.py`](../tools/library_layout.py)). Where the library gives no kind, the line is main text, and nothing more is guessed. A kind not in the table stops the notebook until it is added.
-
-Internet Archive gives two such files, according to the OCR that read the item:
-
-| The library's file | The library's name | Zone | Line |
-|---|---|---|---|
-| ABBYY FineReader (`_abbyy.gz`) | Text block, no role given (older files) | `MainZone` | `DefaultLine` |
-| | paragraph "text" | `MainZone` | `DefaultLine` |
-| | paragraph "heading" | `MainZone` | `HeadingLine` |
-| | paragraph "rt" (running title) | `RunningTitleZone` | `DefaultLine` |
-| | paragraph "footnote" | `MarginTextZone:note` | `DefaultLine` |
-| | paragraph "pictureCaption" | `GraphicZone` | `HeadingLine` |
-| | paragraph "tableCaption" | `TableZone` | `HeadingLine` |
-| | paragraph "contents" | `CustomZone:contents` | `DefaultLine` |
-| | paragraph "other" | `CustomZone:other` | `DefaultLine` |
-| | Table block | `TableZone` | `DefaultLine` |
-| | drop capital (first letters of a paragraph) | `DropCapitalZone` | `DropCapitalLine` |
-| Tesseract (`_hocr.html`) | `ocr_line` | `MainZone` | `DefaultLine` |
-| | `ocr_header` | `MainZone` | `HeadingLine` |
-| | `ocr_caption` | `GraphicZone` | `HeadingLine` |
-| | `ocr_textfloat` (text outside the flow of the page) | `CustomZone:textfloat` | `DefaultLine` |
-
-The SegmOnto guidelines decide the doubtful cases: a caption is part of its figure's zone and its line is a heading line; a footnote is text in a margin, the lower one; a table of contents is in most cases not a table; a kind SegmOnto has no name for is a `CustomZone` with the library's name as subtype. A block of the final file is the library's block, cut in two where the zone changes inside it. Pictures and separators hold no text and give no row. An item that has both files is taken from ABBYY's: its hOCR is made from it and names nothing. A library that serves its book page by page by IIIF gives one hOCR file per page (the Bayerische Staatsbibliothek); its lines take the same table, and those seen so far name nothing but the line, so all is main text.
 
 ## The tools
 

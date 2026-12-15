@@ -26,3 +26,6 @@ __pycache__/
 __marimo__/
 .~lock.*
 .DS_Store
+
+# The viewers made from the libraries' text, kept for comparison until the new ones are judged (WIP.md)
+saved_viewers/
