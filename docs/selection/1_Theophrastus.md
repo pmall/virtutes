@@ -31,4 +31,15 @@ The aim and the way of choosing: [`../Version_selection_method.md`](../Version_s
 
 - Checked, from Internet Archive's records: the size of the images and of the files, who scanned each copy.
 - Assumed, not tried: that Kraken reads the modern Greek type better than an early one. The sample pages will tell.
-- Not searched: Munich and Gallica, whose sites refuse scripts.
+
+## Libraries inspected
+
+Internet Archive was searched in full by a program. The libraries that refuse programs were searched by hand in a browser.
+
+| Library | Result |
+|---|---|
+| Internet Archive | The copy taken and the others of the table above |
+| Munich | Wimmer 1854, four copies of about 1250x1960; Wimmer 1842, 1709x2582: smaller than the Toronto scans |
+| Gallica | Gaza's Latin, Bodaeus 1644, early editions; no Hort, no Wimmer |
+| HathiTrust | No Hort in full view from France |
+| Google Books | Not searched: its copies are Google scans, weaker than a library's colour scan |

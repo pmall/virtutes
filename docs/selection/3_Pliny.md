@@ -32,3 +32,15 @@ The aim and the way of choosing: [`../Version_selection_method.md`](../Version_s
 
 - Checked: the size of the files, who scanned each copy; that tomes 8 to 16 hold books XI to XXVII, from the book numbers in the library's text of each volume (tome 12 could not be read that way; book XIX is expected there). The nine volumes are downloaded and their checksums verified.
 - Not verified: that Latin and French stand on facing pages in one column; the title pages; the line spacing.
+
+## Libraries inspected
+
+Internet Archive was searched in full by a program. The libraries that refuse programs were searched by hand in a browser.
+
+| Library | Result |
+|---|---|
+| Internet Archive | The copies taken and the table above |
+| Gallica | Ajasson 1829-1833, volumes 2 to 20, 1432x2459: smaller than Illinois's (1850x3140) |
+| Munich | Littré and Poinsinet; no Ajasson |
+| Biodiversity Heritage Library | Bostock and Riley: the Smithsonian set has volumes 1, 2, 3 and 5 only; no volume 4 |
+| HathiTrust | Bostock and Riley volume 4: University of California only; no Smithsonian copy |
