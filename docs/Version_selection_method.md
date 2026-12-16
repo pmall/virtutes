@@ -17,18 +17,15 @@ Applies to every work of the catalogue.
    - a scan of it can be downloaded in full (not only viewed, lent or searched);
    - that scan is good enough (below).
 
-4. **Among eligible versions, choose in this order:**
-   - **4.1** a printed book over a handwritten manuscript;
-   - **4.2** a scholarly edition over an old printing;
-   - **4.3** a bilingual book (its other language may be any, in a slot or not);
-   - **4.4** among versions still equal, the earliest edition.
+4. **Among the eligible versions and their copies, take the one that will give the best reading.** This is a judgment towards the goal (the viewer and its text), not a ranking by fixed criteria. What weighs in it:
+   - the scans: sharp, in grey or colour rather than black and white only, made by a library rather than a Google scan, little compressed;
+   - the print: a typeface and a layout our tools read well (a modern Greek type over an early one full of ligatures, roman type over an abbreviated gothic, one column over small print in several);
+   - the download: a copy delivered whole to a script (Internet Archive, an IIIF service) over one that must be asked page by page in great number or fetched by hand; scans that cannot be taken politely are not the best ones;
+   - the whole version from one library over volumes gathered from several;
+   - one bilingual book that fills two slots over two books;
+   - between versions that would read equally well, the scholarly edition, then the earliest.
 
-5. **Among the copies of the chosen version, take the best open scans that can be downloaded politely:**
-   - **5.1** a copy a script can download (a library serving its files to programs: Internet Archive, IIIF services such as the Bayerische Staatsbibliothek's) over one that only a person can fetch in a browser: its notebook can download it again;
-   - **5.2** a copy that holds the whole version, from one library, over volumes gathered from several;
-   - **5.3** the sharpest scans: the largest page images, in grey or colour rather than black and white only.
-
-6. **If no version is eligible,** leave the slot empty and say why.
+5. **If no version is eligible,** leave the slot empty and say why.
 
 ## What "good enough" means
 
@@ -55,10 +52,10 @@ A reading is never judged against a figure, nor against the library's text.
 **Procedure.**
 
 1. **Keep every candidate that could qualify**: complete, free of copyright (EU: editor and translator died 70 or more years ago), and a copy found that can be downloaded in full. Look for copies in the main libraries (Internet Archive, Gallica, Google Books, Bayerische Staatsbibliothek, BIU Santé, e-rara, Biodiversity Heritage Library, Wellcome, HathiTrust, and any library holding it). Look first at the lists of digitised copies the catalogues give (USTC for books printed before 1650, the incunabula catalogue GW for those before 1501), then at the libraries' own searches. For each copy, note from the library's pages, without downloading: the size of its images and the size of the download.
-2. **Rank the candidates** by rule 4. A scholarly edition (4.2) is prepared by a named scholar with introduction, notes or critical apparatus.
-3. **Take the best copy of the first-ranked version** by rule 5.
+2. **Compare their copies** from the libraries' records, and where the records do not settle it, on a few pages downloaded from each.
+3. **Take the version and copy that will give the best reading** (rule 4).
 4. **Download it, read its sample pages and put the viewer to the person.** A library that serves its book page by page is asked one page at a time, with a pause between requests, as a single reader would. Check on the files that the scans are good enough.
-5. **If the person keeps it, it is the slot's version.** If not, record why and try the next: the other copies of the same version first, then the next version in rank order, until one is kept.
+5. **If the person keeps it, it is the slot's version.** If not, record why and try the next: the other copies of the same version first, then the next best version, until one is kept.
 
 A check that cannot be done (site blocked, server down) is retried another way (for example with a browser) or reported as open, never assumed.
 
@@ -79,7 +76,7 @@ work_no,work,slot,version,language,copy,link,image_px,line_px,rights,download,fo
 | download | Size to download |
 | folder | The version's folder in `works/` |
 | status | `proposed` until the person has judged the viewer of its sample pages, then `kept` |
-| choice | Why this version and this copy: the rule that decided, and why each version or copy ranking above it was not taken; for an empty slot, why no version qualifies |
+| choice | Why this version and this copy, and why the others were not taken; for an empty slot, why no version qualifies |
 | note | What the volumes hold, other copies known, what is still to verify |
 
 ## Presenting the result
