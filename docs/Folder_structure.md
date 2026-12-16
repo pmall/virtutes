@@ -47,9 +47,9 @@ A page is named after its image in the source: `p0134` is image 134 of the book'
 
 ## What is in git and what is not
 
-**In git:** the documents, the tools, the tables of `works/`, and for each version its notebook and its `metadata/` folder, with the small records the libraries give with a download (`source/*.json`, `source/*_pages.csv`).
+**In git:** the documents, the tools, the tables of `works/`, and for each version its notebook and its `metadata/` folder, and, for a book downloaded page by page, the list of its pages with their addresses and checksums (`source/*_pages.csv`).
 
-**Not in git:** everything else in a version folder (`source/`, `work/`, `final/`, `viewer/`), the model files and the article PDFs. The source files are fetched again from the addresses of `metadata/sources.csv` and checked against its checksums; the rest is made again by the notebook. The files stay in the version folder on the computer that made them.
+**Not in git:** everything else in a version folder (`source/`, with the records the libraries give with a download, which the download tools fetch again; `work/`, `final/`, `viewer/`), the model files and the article PDFs. The source files are fetched again from the addresses of `metadata/sources.csv` and checked against its checksums; the rest is made again by the notebook. The files stay in the version folder on the computer that made them.
 
 ## The list of source files
 

@@ -1,9 +1,9 @@
 # In a version folder, git keeps the notebook and metadata/ only. Everything else is fetched
 # again (source/: addresses and checksums in metadata/sources.csv) or made again by the
-# notebook (docs/Folder_structure.md). The small records the libraries give with a download
-# are kept.
+# notebook (docs/Folder_structure.md). Of the records a library gives with a download, only
+# the list of pages of a book taken page by page is kept (its addresses and checksums); the
+# libraries' own records (*.json, thousands of lines each) are fetched again by the tools.
 works/*/source/*
-!works/*/source/*.json
 !works/*/source/*_pages.csv
 works/*/work/
 works/*/final/

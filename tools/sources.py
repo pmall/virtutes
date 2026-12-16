@@ -3,8 +3,9 @@
 
 Each version folder has metadata/sources.csv, kept in git: one row per file of source/
 that the version works from, with its size, its checksum (md5) and the address it can be
-fetched from. Columns: file, bytes, md5, address. The libraries' own small records
-(*.json, *_pages.csv), which are in git themselves, are not listed.
+fetched from. Columns: file, bytes, md5, address. The libraries' own records (*.json), which the
+download tools fetch again, and the page lists (*_pages.csv), which are in git themselves,
+are not listed.
 
 The list is written by the download tools, once a file is verified against what its
 library publishes (add(), below). A file obtained another way gets its row by hand, after
