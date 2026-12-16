@@ -14,7 +14,7 @@ The aim and the way of choosing: [`../Version_selection_method.md`](../Version_s
 
 **Why Du Pinet 1680.** The library's own colour scan, 3391x5506, very crisp on the crop, lines about 65 pixels apart; Du Pinet's translation, illustrated. The copy first taken, Lyon 1561 on Internet Archive, has larger images in name but soft letters: its images were enlarged.
 
-**How the French one downloads.** HathiTrust refuses programs. The volume is downloaded by hand in a browser, from the "download whole item" panel. Until it is on disk and its image size is confirmed, the 1561 copy stays on disk as the fallback.
+**How the French one downloads.** HathiTrust refuses programs. The volume is downloaded by hand in a browser, from the download panel: whole item, image (JPEG), full size. No login is asked.
 
 **A large image is not always a sharp one.** Venice 1563 on Internet Archive looked the best on paper (4668x7028) and is the worst on the crop: its images were enlarged from a compressed file.
 
@@ -45,7 +45,7 @@ The aim and the way of choosing: [`../Version_selection_method.md`](../Version_s
 | Des Moulins, Lyon 1579 | Gallica, `bpt6k1520492j` | Colour, 3618x6207, lines about 63 pixels apart, very crisp, large figures | As sharp as the copy taken and with larger figures, but another translation, and Gallica gives its full-size images one page at a time (1025 pages). The one to take if the large figures are wanted in French |
 | Du Pinet, Lyon 1655 | Gallica, `bpt6k87203516` | Colour, 4040x5600, lines about 66 pixels apart | Sharp; worn type and more show-through than the 1680 |
 | Du Pinet, Lyon 1642 | Gallica, `bpt6k15110926` | Colour, 3534x5603 | Not looked at closer |
-| Du Pinet, Lyon 1561, the first French translation | Internet Archive, `FOL_S82_1INV121RES` | 5872x8081 in name, lines 80 pixels apart | Soft letters: enlarged images. Still easy to read; the fallback |
+| Du Pinet, Lyon 1561, the first French translation | Internet Archive, `FOL_S82_1INV121RES` | 5872x8081 in name, lines 80 pixels apart | Soft letters: enlarged images. Still easy to read; the next to try |
 | Du Pinet, Lyon 1566 | Munich, `bsb11199968` | 2300x3858 | Smaller |
 | Des Moulins, Lyon 1572 and 1579 | Gallica, other copies; Getty; BIU Santé | From microfilm, or about 1950x3000 | Weak or small |
 | Du Pinet, Lyon 1627 | BIU Santé | | Small |
@@ -69,4 +69,5 @@ Internet Archive was searched in full by a program. The libraries that refuse pr
 ## Checked and not checked
 
 - Checked: the line spacing of the 1573, 1568, 1563 and 1712 Internet Archive copies, from the boxes of the library's text; one page and one crop of BIU Santé 1573, the 1563 and 1561 copies, Michigan 1680, Gallica 1579 and 1655, Munich 1581 and 1744.
-- Not checked: that HathiTrust's whole-item download keeps the full image size; whether Michigan's 1680 has the same figures as 1561; on BIU Santé 1573, the title page and the page count (1173 images).
+- Checked on the downloaded file of Michigan 1680: 798 images, in colour, about 3391x5506.
+- Not checked: whether Michigan's 1680 has the same figures as 1561; on BIU Santé 1573, the title page and the page count (1173 images).

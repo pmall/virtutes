@@ -11,13 +11,13 @@ The aim and the way of choosing: [`../Version_selection_method.md`](../Version_s
 
 **Why.** It is the only complete French copy, both volumes, in scans clearly sharper than the others: the library's own colour scan, pages of about 1320x2600, lines about 53 pixels apart, crisp on the crop looked at. Every other complete copy is at about 1000x1900 with lines about 40 pixels apart. The text was reset page for page from one edition to the next and every edition has the same figures, so taking 1707 instead of the earlier 1671 loses nothing.
 
-**How it downloads.** HathiTrust refuses programs. The two volumes are downloaded by hand in a browser, from the "download whole item" panel. Until they are on disk and their image size is confirmed, the Munich copy of 1671 stays on disk as the fallback.
+**How it downloads.** HathiTrust refuses programs. Each volume is downloaded by hand in a browser, from the download panel: whole item, image (JPEG), full size. No login is asked.
 
 ## Versions looked at
 
 | Version | Copy | Scans | Why not taken |
 |---|---|---|---|
-| Lyon 1671 | Munich, `bsb10300968`, `bsb10300969` | Colour, 971x1817, lines 40.5 pixels apart, sharp on the crop | Complete; smaller than Michigan's. The fallback |
+| Lyon 1671 | Munich, `bsb10300968`, `bsb10300969` | Colour, 971x1817, lines 40.5 pixels apart, sharp on the crop | Complete; smaller than Michigan's. The next to try |
 | Lyon 1707 | ETH Zürich, e-rara (https://doi.org/10.3931/e-rara-14038) | Colour, 1109x1972 | Barely larger than Munich's, a little softer on the crop |
 | Lyon 1716-1726 | Basel, e-rara (https://doi.org/10.3931/e-rara-136868) | 1104x1977 | Same size as the other e-rara copy |
 | Lyon 1726, 1737, 1753 | Munich (`bsb10300970`, `bsb10304216`, `bsb10304217`, `bsb10301804`, `bsb10301805` and others) | About 1020x1930 | Complete sets, no larger than 1671 |
@@ -57,5 +57,6 @@ Internet Archive was searched in full by a program. The libraries that refuse pr
 ## Checked and not checked
 
 - Checked: the image sizes from each library's records; the title pages of both Michigan volumes (French, 1707); a crop of the Michigan 1707, Munich 1671, e-rara 1707 and John Carter Brown 1719 copies; the language of the second 1719 volume.
-- Not checked: that HathiTrust's whole-item download keeps the full image size (single pages are served at full size); the Hortalia and BEIC copies.
+- Checked on the downloaded files: 498 and 512 images, in colour, about 1310x2570.
+- Not checked: the Hortalia and BEIC copies.
 - Seen and not followed: HathiTrust lists a "Histoire des plantes de l'Europe" dated 1699, an edition the map does not have.
