@@ -30,7 +30,7 @@ The aim and the way of choosing: [`../Version_selection_method.md`](../Version_s
 
 ## Checked and not checked
 
-- Checked: the size of the files, who scanned each copy; that tomes 8 to 16 hold books XI to XXVII, from the book numbers in the library's text of each volume (tome 12 could not be read that way; book XIX is expected there). The nine volumes are downloaded and their checksums verified.
+- Checked: the size of the files, who scanned each copy; that tomes 8 to 16 hold books XI to XXVII, from the book numbers in the library's text of each volume (tome 12 holds the end of book XVIII and book XIX). The nine volumes are downloaded and their checksums verified; each holds the number of images its record gives (400 to 546), in colour, about 1800x3130.
 - Not verified: that Latin and French stand on facing pages in one column; the title pages; the line spacing.
 
 ## Libraries inspected
