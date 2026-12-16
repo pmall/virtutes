@@ -26,6 +26,7 @@ A new skill is a new folder in `skills/` plus its link: `ln -s ../../skills/<nam
 | What a tool does and why | The comment at the top of the script |
 | How one book is read and what is fixed in it | Its notebook, `works/<version>/notebook.py` |
 | Which version was chosen for a slot, and why | Its row of `works/Pilot_selected_versions.csv` |
+| Which versions and copies of a work were looked at, and why each was not taken | The work's document, `docs/selection/<work>.md` |
 | Which source files a version works from: size, checksum, address | Its `metadata/sources.csv`, written by the download tools |
 | What a version's notebook must produce: the checksum of the final file | Its `metadata/final.md5`, written by `tools/final_file.py` only |
 | What was done and when | The git commit message |

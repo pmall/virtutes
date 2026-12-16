@@ -18,7 +18,8 @@ Applies to every work of the catalogue.
    - that scan is good enough (below).
 
 4. **Among the eligible versions and their copies, take the one that will give the best reading.** This is a judgment towards the goal (the viewer and its text), not a ranking by fixed criteria. What weighs in it:
-   - the scans: sharp, in grey or colour rather than black and white only, made by a library rather than a Google scan, little compressed;
+   - the scans: sharp enough, in grey or colour rather than black and white only, made by a library rather than a Google scan, little compressed. Past the point where the print reads well, a larger image adds nothing; and a large image is not always a sharp one (some are enlarged from a small file), so a crop is looked at before trusting a size;
+   - the figures: where a work has illustrated editions, one with the figures of the plants, which help to identify them and make the viewer worth looking at;
    - the print: a typeface and a layout our tools read well (a modern Greek type over an early one full of ligatures, roman type over an abbreviated gothic, one column over small print in several);
    - the download: a copy delivered whole to a script (Internet Archive, an IIIF service) over one that must be asked page by page in great number or fetched by hand; scans that cannot be taken politely are not the best ones;
    - the whole version from one library over volumes gathered from several;
@@ -59,7 +60,7 @@ A reading is never judged against a figure, nor against the library's text.
 
 A check that cannot be done (site blocked, server down) is retried another way (for example with a browser) or reported as open, never assumed.
 
-**Record.** The candidates are the rows of the edition map; no table of all candidates is kept. The selection file, `works/Pilot_selected_versions.csv`, has one row per work and slot (a bilingual book filling two slots has two rows): the copy taken, or why the slot is empty. A search for a copy that is not finished (a library not searched or not reached) is an open check in `WIP.md`.
+**Record.** The candidates are the rows of the edition map; no table of all candidates is kept. For each work, a short document in [`selection/`](selection/) says which versions and copies were looked at, which was taken and why. The selection file, `works/Pilot_selected_versions.csv`, has one row per work and slot (a bilingual book filling two slots has two rows): the copy taken, or why the slot is empty. A search for a copy that is not finished (a library not searched or not reached) is an open check in `WIP.md`.
 
 ```
 work_no,work,slot,version,language,copy,link,image_px,line_px,rights,download,folder,status,choice,note
@@ -76,7 +77,7 @@ work_no,work,slot,version,language,copy,link,image_px,line_px,rights,download,fo
 | download | Size to download |
 | folder | The version's folder in `works/` |
 | status | `proposed` until the person has judged the viewer of its sample pages, then `kept` |
-| choice | Why this version and this copy, and why the others were not taken; for an empty slot, why no version qualifies |
+| choice | Why this version and this copy, in a sentence or two (the others looked at are in the work's document); for an empty slot, why no version qualifies |
 | note | What the volumes hold, other copies known, what is still to verify |
 
 ## Presenting the result

@@ -25,6 +25,7 @@ uv run tools/models.py
 | The project, its steps, its vocabulary | [`docs/Project_context.md`](docs/Project_context.md) |
 | How all versions of a work are found | [`docs/Edition_mapping_method.md`](docs/Edition_mapping_method.md) |
 | How the versions to use are chosen, and what makes scans good enough | [`docs/Version_selection_method.md`](docs/Version_selection_method.md) |
+| For each work, the versions and copies looked at, the one taken and why | [`docs/selection/`](docs/selection/) |
 | How the scans of a book become text placed on its pages, and a viewer | [`docs/Scan_to_viewer_flow.md`](docs/Scan_to_viewer_flow.md) |
 | How the folders are organised, what is in git | [`docs/Folder_structure.md`](docs/Folder_structure.md) |
 | Classifying illnesses and remedies (Staub et al. 2015) | [`docs/Staub_2015_classification_summary.md`](docs/Staub_2015_classification_summary.md) |
