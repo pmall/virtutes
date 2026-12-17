@@ -16,6 +16,7 @@ A PDF needs the program pdfimages (Poppler). source/ is only read.
 In a notebook:
     from page_images import page_image          # one image, as a Pillow image
     from page_images import make_pages          # the files, as the command does
+    from page_images import image_numbers       # the numbers of all the images of a file
 """
 import io, re, subprocess, sys, tempfile, zipfile
 from pathlib import Path
@@ -47,6 +48,13 @@ def page_image(source, number):
         image = Image.open(io.BytesIO(z.read(names[0])))
         image.load()
         return image
+
+
+def image_numbers(source):
+    """The numbers of the images of a source file (a zip of page images), in order."""
+    with zipfile.ZipFile(source) as z:
+        return sorted(int(m.group(1)) for n in z.namelist()
+                      if (m := re.search(r"(?:^|[_/])(\d+)\.(jp2|jpg)$", n)))
 
 
 def make_pages(version, file, first, last=None, prefix="p"):

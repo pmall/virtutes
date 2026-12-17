@@ -18,11 +18,14 @@ content gives the same file and the same checksum. It holds no date, no path, no
 of a run. Its checksum is kept in git, in works/<version>/metadata/final.md5.
 
 In a notebook:
-    from final_file import alto_lines, write, read, record, same_as_recorded
+    from final_file import alto_lines, write, read, check
     rows = [...]                       # the book's own step, starting from alto_lines(...)
     write(VDIR / "final" / "lines.jsonl", rows)
-    record(VDIR)                       # once a person has judged the viewer good
-    same_as_recorded(VDIR)             # afterwards: was the same file made again?
+    check(VDIR)                        # "recorded" the first time; then "same" or "different"
+
+The checksum is recorded the first time the final file is made, and compared at every later
+run. The final file changes whenever the pages read or the book's own step change: delete
+metadata/final.md5 to record the new one. record() and same_as_recorded() do each half.
 
 alto_lines() gives the lines of an ALTO file as the tool wrote them: the starting point of a
 book's step, which decides what each block and line is called and what is fixed.
@@ -91,6 +94,15 @@ def record(vdir):
     vdir = Path(vdir)
     (vdir / CHECKSUM).parent.mkdir(parents=True, exist_ok=True)
     (vdir / CHECKSUM).write_text(checksum(vdir / FILE) + "\n", encoding="utf-8")
+
+
+def check(vdir):
+    """Record the checksum of the version's final file if none is recorded, else compare:
+    "recorded", "same" or "different"."""
+    if not (Path(vdir) / CHECKSUM).exists():
+        record(vdir)
+        return "recorded"
+    return "same" if same_as_recorded(vdir) else "different"
 
 
 def same_as_recorded(vdir):
