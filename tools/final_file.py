@@ -2,7 +2,9 @@
 """The final file of a version: read it, write it, take its checksum (standard library only).
 
 The final file is works/<version>/final/lines.jsonl: one row per line of text, in reading
-order, each row a JSON object with the fields below, in this order
+order, and one row per block without text (a figure, a printed rule), after the text of its
+page, with line and text empty and box the place of the block. Each row is a JSON object
+with the fields below, in this order
 (docs/Scan_to_viewer_flow.md, "The final file"):
     page    the name of the page image, without its ending
     block   the number of the block on its page, from 1, in reading order
@@ -10,7 +12,7 @@ order, each row a JSON object with the fields below, in this order
     line    the kind of the line, a SegmOnto line (DefaultLine, HeadingLine...)
     box     the place of the line on the page image: [left, top, width, height], pixels
     text    the text of the line
-    from    the identifiers of the line or lines it comes from in the tool's or library's file
+    from    the identifiers of the line or lines (or of the block) it comes from in the tool's file
 
 It is written by the book's own step, in the book's notebook, and always the same way (same
 order of fields, same separators, UTF-8, one row per line of the file), so that the same
@@ -29,6 +31,8 @@ metadata/final.md5 to record the new one. record() and same_as_recorded() do eac
 
 alto_lines() gives the lines of an ALTO file as the tool wrote them: the starting point of a
 book's step, which decides what each block and line is called and what is fixed.
+page_blocks_without_text() gives the blocks eynollah found that hold no line (figures,
+printed rules, tables), from its PAGE XML file: Kraken's file does not keep them.
 
 Not a command.
 """
@@ -65,6 +69,26 @@ def alto_lines(path):
             lines.append({"id": line.get("ID"), "block": block.get("ID"), "kind": kinds[0] if kinds else "",
                           "box": box, "text": "".join(parts).strip()})
     return lines
+
+
+def page_blocks_without_text(path):
+    """The blocks of a PAGE XML file that are not text, in the order of the file. Each is a
+    dict: id, kind (the name of the element: ImageRegion, SeparatorRegion, TableRegion...),
+    box ([left, top, width, height], the rectangle around its outline)."""
+    tree = ET.parse(path)
+    ns = tree.getroot().tag[1:].split("}")[0]
+    q = lambda name: f"{{{ns}}}{name}"
+    blocks = []
+    for el in tree.getroot().find(q("Page")):
+        kind = el.tag.split("}")[1]
+        coords = el.find(q("Coords"))
+        if not kind.endswith("Region") or kind == "TextRegion" or coords is None:
+            continue
+        pts = [tuple(int(float(v)) for v in p.split(",")) for p in coords.get("points").split()]
+        xs, ys = [x for x, _ in pts], [y for _, y in pts]
+        blocks.append({"id": el.get("id"), "kind": kind,
+                       "box": [min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)]})
+    return blocks
 
 
 def write(path, rows):

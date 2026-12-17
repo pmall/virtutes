@@ -96,11 +96,13 @@ def _(READING_MODEL, VDIR, layouts, reading):
 
 
 @app.cell
-def _(VDIR, readings):
+def _(VDIR, layouts, readings):
     # Step 5. The book's own step: from Kraken's files to the final file. For now only the
-    # names: eynollah's four kinds of block, named with SegmOnto. Eynollah calls "heading"
-    # both a running head and a chapter heading, and "paragraph" a page number or a footnote.
-    from final_file import FILE, alto_lines, check, write
+    # names: eynollah's kinds of block, named with SegmOnto. Eynollah calls "heading" both a
+    # running head and a chapter heading, and "paragraph" a page number or a footnote.
+    # The blocks without text (figures, printed rules) are taken from eynollah's own file and
+    # put after the text of their page: eynollah gives them no place in the reading order.
+    from final_file import FILE, alto_lines, check, page_blocks_without_text, write
 
     NAMES = {   # eynollah's kind: (SegmOnto zone, SegmOnto line)
         "paragraph": ("MainZone", "DefaultLine"),
@@ -108,13 +110,21 @@ def _(VDIR, readings):
         "marginalia": ("MarginTextZone", "DefaultLine"),
         "drop-capital": ("DropCapitalZone", "DropCapitalLine"),
     }
+    WITHOUT_TEXT = {   # eynollah's block without text: SegmOnto zone
+        "ImageRegion": "GraphicZone",
+        "SeparatorRegion": "CustomZone:separator",   # a printed rule: SegmOnto has no name for it
+        "TableRegion": "TableZone",
+    }
     rows = []
-    for _file in readings:
+    for _layout, _file in zip(layouts, readings):
         _blocks = {}
         for _l in alto_lines(_file):
             _zone, _line = NAMES.get(_l["kind"], ("CustomZone", "DefaultLine"))
             rows.append({"page": _file.stem, "block": _blocks.setdefault(_l["block"], len(_blocks) + 1),
                          "zone": _zone, "line": _line, "box": _l["box"], "text": _l["text"], "from": [_l["id"]]})
+        for _n, _b in enumerate(page_blocks_without_text(_layout), len(_blocks) + 1):
+            rows.append({"page": _file.stem, "block": _n, "zone": WITHOUT_TEXT.get(_b["kind"], "CustomZone"),
+                         "line": "", "box": _b["box"], "text": "", "from": [_b["id"]]})
     checksum = write(VDIR / FILE, rows)
     # The checksum of the final file: recorded in metadata/final.md5 the first time, compared
     # afterwards. After a change of PAGES or of this step, delete that file to record anew.

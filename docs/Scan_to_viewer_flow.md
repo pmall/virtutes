@@ -4,7 +4,7 @@ How the scans of a chosen version become text that keeps its place on the page i
 
 ## The aim
 
-For each book: its page images, and one file that gives its text line by line, each line with its page, its place on the image and the kind of block it belongs to (main text, margin note, running head…). A viewer shows the image and the text side by side: the page as it is in the book, every printed line boxed where it stands, the main text clean.
+For each book: its page images, and one file that gives its text line by line, each line with its page, its place on the image and the kind of block it belongs to (main text, margin note, running head…). A viewer shows the image and the text side by side: the page as it is in the book, every block framed and named, every printed line boxed where it stands, the main text clean.
 
 ## The steps
 
@@ -44,7 +44,7 @@ Eynollah's file is kept untouched; the changes are made in a copy ([`tools/page_
 
 ## The final file
 
-One file per book, `final/lines.jsonl`: plain text, one row per line of text, in reading order ([`tools/final_file.py`](../tools/final_file.py) reads and writes it). Each row is written with these fields, in this order:
+One file per book, `final/lines.jsonl`: plain text, one row per line of text, in reading order ([`tools/final_file.py`](../tools/final_file.py) reads and writes it). A block without text (a figure, a printed rule) has one row, after the text of its page, with `line` and `text` empty. Each row is written with these fields, in this order:
 
 | Field | Content |
 |---|---|
@@ -52,9 +52,9 @@ One file per book, `final/lines.jsonl`: plain text, one row per line of text, in
 | `block` | The number of the block on its page, from 1, in reading order |
 | `zone` | The kind of the block, a SegmOnto zone: `MainZone`, `MarginTextZone`, `RunningTitleZone`, `NumberingZone`, `DropCapitalZone`, `GraphicZone`, `QuireMarksZone`, `TitlePageZone`, `TableZone`… |
 | `line` | The kind of the line, a SegmOnto line: `DefaultLine`, `HeadingLine`, `DropCapitalLine`, `InterlinearLine`… |
-| `box` | The place of the line on the page image: left, top, width, height, in pixels |
+| `box` | The place of the line on the page image (of the block, for a block without text): left, top, width, height, in pixels |
 | `text` | The text of the line |
-| `from` | The identifiers of the line or lines it comes from in the tool's file |
+| `from` | The identifiers of the line or lines (or of the block) it comes from in the tool's file |
 
 The file holds no date, no path and no identifier of a run, so that the same content always gives the same file and the same checksum. The outline of each line and the place of each letter are not copied into it: they stay in the tool's file, found again through `from`.
 

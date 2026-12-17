@@ -39,7 +39,7 @@ Name: `<work number>_<Work>_<slot>_<editor or place>_<year>`, for example `5_Mat
         eynollah/<page>.xml      eynollah's layout (PAGE XML)
         kraken_in/<page>.xml     the same, adapted for Kraken
         kraken/<page>.xml        Kraken's reading (ALTO)
-    final/lines.jsonl        the final file: one row per line of text
+    final/lines.jsonl        the final file: one row per line of text or block without text
     viewer/                  the viewer: index.html and the reduced page images
 ```
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Make the viewer of a version: each page image with a box around each line, its text beside it.
+"""Make the viewer of a version: each page image with its blocks and lines boxed, its text beside it.
 
 Usage, from the workspace folder:
     uv run tools/viewer.py <version folder> [<title>]
@@ -12,10 +12,12 @@ again by this script):
     <page>.jpg     the pages, reduced to 1,600 pixels wide
 The folder can be copied or sent as it is (a zip) to anyone with a web browser.
 
-The pages shown are those that have lines in the final file, in its order. Left, the page
-image and a box around each line; right, the text, block by block, each block with its kind
-(SegmOnto names). Passing the mouse over a line on one side brings it to the same height on
-the other; a click does so also near the top and bottom of the page.
+The pages shown are those that have rows in the final file, in its order. Left, the page
+image, a box around each line and a frame around each block (the rectangle around its rows),
+with the block's number and its SegmOnto name; right, the text, block by block, each block
+with its number and its kind. A block without text (a figure, a printed rule) has its frame
+and an empty entry. Passing the mouse over a line on one side brings it to the same height
+on the other; a click does so also near the top and bottom of the page.
 
 The viewer is where a person judges a reading (docs/Scan_to_viewer_flow.md).
 
@@ -52,6 +54,9 @@ main { display:flex; height:calc(100vh - 76px); }
 #imgwrap { position:relative; margin:0 auto; }
 #imgwrap img { display:block; width:100%; height:auto; }
 #imgwrap svg { position:absolute; inset:0; width:100%; height:100%; }
+svg rect.frame { fill:none; stroke-width:2; stroke-dasharray:8 5; pointer-events:none; }
+svg text { font:600 20px system-ui, sans-serif; paint-order:stroke; stroke:#fff; stroke-width:5px; pointer-events:none; }
+.noframes svg .frame, .noframes svg text { display:none; }
 svg rect { fill:transparent; stroke-width:3; cursor:pointer; vector-effect:non-scaling-stroke; }
 svg rect.on { fill:rgba(255,213,74,.45); stroke-width:4; }
 .noboxes svg rect { stroke:transparent !important; }
@@ -61,6 +66,8 @@ svg rect.on { fill:rgba(255,213,74,.45); stroke-width:4; }
 .block h3 { margin:0 0 2px; font:600 12px system-ui, sans-serif; color:var(--c); text-transform:uppercase; letter-spacing:.04em; }
 .ln { padding:1px 4px; border-radius:3px; cursor:pointer; white-space:pre-wrap; min-height:1.45em; }
 .ln.HeadingLine { font-weight:600; }
+.ln.none { color:var(--muted); font-style:italic; }
+.block h3 small { font-weight:400; text-transform:none; letter-spacing:0; }
 .ln:hover, .ln.on { background:var(--hi); }
 @media (max-width: 800px) { main { flex-direction:column; height:auto; } #imgpane, #textpane { flex:none; height:70vh; } }
 </style></head>
@@ -68,8 +75,9 @@ svg rect.on { fill:rgba(255,213,74,.45); stroke-width:4; }
 <header>
   <h1>__TITLE__</h1>
   <span class="pages" id="pages"></span>
-  <label><input type="checkbox" id="boxes" checked> boxes on the image</label>
-  <div class="fig">Left: the scan, a box around each line. Right: its text, block by block. Pass the mouse over a line on either side: the other side moves so that the line stands at the same height.</div>
+  <label><input type="checkbox" id="boxes" checked> lines on the image</label>
+  <label><input type="checkbox" id="frames" checked> blocks on the image</label>
+  <div class="fig">Left: the scan, a box around each line and a dashed frame around each block, with its number and SegmOnto name. Right: its text, block by block. Pass the mouse over a line on either side: the other side moves so that the line stands at the same height.</div>
 </header>
 <main><div id="imgpane"><div id="imgwrap"><img id="img" alt="page image"><svg id="svg"></svg></div></div>
 <div id="textpane"></div></main>
@@ -86,15 +94,29 @@ function show(n) {
   $("svg").setAttribute("viewBox", `0 0 ${p.width} ${p.height}`);
   $("svg").innerHTML = ""; $("textpane").innerHTML = "";
   let block = null, last = null;
+  const svgEl = (tag, attrs) => { const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    Object.entries(attrs).forEach(([a, v]) => e.setAttribute(a, v)); return e; };
+  const colour = zone => { const base = zone.split(":")[0];
+    return `var(--${base in NAMES && base !== "TitlePageZone" && base !== "TableZone" ? base : "other"})`; };
+  // the frame of each block: the rectangle around the boxes of its rows, with its number and SegmOnto name
+  const frames = new Map();
+  p.lines.forEach(l => { if (!l.box) return;
+    const [x, y, w, h] = l.box, f = frames.get(l.block) || {zone:l.zone, x0:x, y0:y, x1:x + w, y1:y + h};
+    f.x0 = Math.min(f.x0, x); f.y0 = Math.min(f.y0, y); f.x1 = Math.max(f.x1, x + w); f.y1 = Math.max(f.y1, y + h);
+    frames.set(l.block, f); });
+  frames.forEach((f, n) => {
+    const r = svgEl("rect", {x:f.x0 - 4, y:f.y0 - 4, width:f.x1 - f.x0 + 8, height:f.y1 - f.y0 + 8, class:"frame"});
+    r.style.stroke = colour(f.zone); $("svg").appendChild(r); });
   p.lines.forEach((l, k) => {
     const [base, sub] = l.zone.split(":");   // a SegmOnto zone, with its subtype if any
-    const c = `var(--${base in NAMES && base !== "TitlePageZone" && base !== "TableZone" ? base : "other"})`;
+    const c = colour(l.zone);
     if (l.block !== last) {
       block = document.createElement("div"); block.className = "block"; block.style.setProperty("--c", c);
-      const h = document.createElement("h3"); h.textContent = (NAMES[base] || base) + (sub ? ": " + sub : ""); block.appendChild(h);
+      const h = document.createElement("h3"); h.textContent = l.block + " · " + (NAMES[base] || base) + (sub ? ": " + sub : "") + " ";
+      const small = document.createElement("small"); small.textContent = l.zone; h.appendChild(small); block.appendChild(h);
       $("textpane").appendChild(block); last = l.block;
     }
-    const d = document.createElement("div"); d.className = "ln " + l.line; d.id = "t" + k; d.textContent = l.text;
+    const d = document.createElement("div"); d.className = "ln " + (l.line || "none"); d.id = "t" + k; d.textContent = l.line ? l.text : "(no text)";
     d.onmouseenter = () => hi(k, "text"); d.onclick = () => hi(k, "text", true);
     block.appendChild(d);
     if (l.box) {
@@ -104,6 +126,9 @@ function show(n) {
       $("svg").appendChild(r);
     }
   });
+  frames.forEach((f, n) => {
+    const t = svgEl("text", {x:f.x0, y:Math.max(f.y0 - 9, 18), class:"frame"}); t.textContent = n + " " + f.zone;
+    t.style.fill = colour(f.zone); $("svg").appendChild(t); });
   location.hash = p.name;
 }
 function hi(k, from, click) {
@@ -120,6 +145,7 @@ function hi(k, from, click) {
 }
 BOOK.pages.forEach((p, n) => { const b = document.createElement("button"); b.textContent = p.name; b.onclick = () => show(n); $("pages").appendChild(b); });
 $("boxes").onchange = e => document.body.classList.toggle("noboxes", !e.target.checked);
+$("frames").onchange = e => document.body.classList.toggle("noframes", !e.target.checked);
 const start = BOOK.pages.findIndex(p => "#" + p.name === location.hash);
 show(start < 0 ? 0 : start);
 </script></body></html>
