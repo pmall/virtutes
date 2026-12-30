@@ -18,8 +18,9 @@ One notebook per book does everything in order (a marimo notebook: a notebook ke
 | 4 | **Reading.** Kraken reads each line | One ALTO file per page |
 | 5 | **The book's own step.** From Kraken's ALTO to the final file: the fixes proper to this book, and the kinds of block and line named with SegmOnto | The final file |
 | 6 | **Viewer**, made from the final file and the page images | A web page opened in a browser |
+| 7 | **The end**, once a person has judged the whole book good: everything is packed with its checksums | A version of the book in `library/` ([`library/README.txt`](../library/README.txt)) |
 
-Every printed book goes through all six steps: the text a library gives with its scans is not used ([`Version_selection_method.md`](Version_selection_method.md), rule 2). **A manuscript** has its lines found and read by Kraken alone, with its author's line finder Orli, in place of steps 2 to 4.
+Every printed book goes through all these steps: the text a library gives with its scans is not used ([`Version_selection_method.md`](Version_selection_method.md), rule 2). **A manuscript** has its lines found and read by Kraken alone, with its author's line finder Orli, in place of steps 2 to 4.
 
 PAGE XML and ALTO are the two usual formats for the text of a page with its places on the image. SegmOnto is a shared list of names for the parts of a page.
 
@@ -28,7 +29,7 @@ PAGE XML and ALTO are the two usual formats for the text of a page with its plac
 - **Adjust as little as possible.** No rule fits every book, so no attempt is made to mend every fault for all books at once.
 - **Only step 3 is the same for every book**, and it holds nothing but what Kraken needs. Every fix and every naming is done in step 5, which is by definition proper to its book: it is written for that book, in that book's notebook, and no general form is sought for it.
 - **One final file, in the same format for any book.** Every book ends in this one format, and the viewer and the later steps know no other.
-- **Git holds the notebook, not what it makes.** The notebook makes everything again from the source files. For some pages, a demonstration, only the final file has its checksum recorded; for a finished book, every file has ([`Folder_structure.md`](Folder_structure.md#a-finished-book)).
+- **Git holds the notebook, not what it makes.** The notebook makes everything again from the source files. For the sample pages, only the final file has its checksum recorded; for a finished book, every file has.
 - **For a printed book, eynollah always finds the layout; the reading model fits the book's language and script.** The model pinned in [`models.csv`](../models.csv) is not the only possible one: another (for Greek, for instance) is first tried on a few pages and judged in the viewer before a whole book is read with it.
 - **Large initials are left alone.** Eynollah makes a large initial a block of its own, so the line beside it starts without its first letter. This is not an error to mend.
 - **The viewer is the evaluation.** A person looking at the page and the text decides whether a reading is good. A transcription written by an AI is not accurate enough to judge by.
@@ -60,6 +61,8 @@ The file holds no date, no path and no identifier of a run, so that the same con
 
 Beside it, `text.txt` holds the same text for reading, page by page, without the places. It is made from the final file and never read by a tool.
 
+The work that follows, in another repository, takes `text.jsonl` and nothing else: its fields do not change without need.
+
 ## The tools
 
 | Tool | For | Version | Where |
@@ -88,7 +91,7 @@ Seen on sample pages of eight printed books, from 1497 to 1916, by comparing Kra
 A whole book is read on a graphics card: without one, a page takes one to three and a half minutes, and a book up to two days.
 
 - **The packages differ there.** Here `pyproject.toml` leaves out what only a graphics card uses. A machine with one needs `onnxruntime-gpu` in place of `onnxruntime`, the NVIDIA libraries eynollah asks for, the build of `torch` for the card; and `tools/read_pages.py` must name the card to Kraken.
-- **The book is frozen on the machine that read it**, once judged: `tools/freeze.py` runs the notebook again, and would read every page anew without the files of `.work/<book>/`. The finished `library/<book>/` is then brought back.
+- **Only `work/` travels.** The scans go there, by their addresses or from the storage; `work/` comes back without `pages/`, whose images are large and no longer needed. The book is then judged, corrected and finished on any computer.
 
 Proposal, not tried: Modal, or the university's server. First the five pages of a small book, to compare its text with the one made here and to measure the time and the cost.
 
@@ -97,7 +100,7 @@ Proposal, not tried: Modal, or the university's server. First the five pages of 
 - Which reading model is best for each language and type. The pinned one has not been judged on Greek (Hort, Wellmann), on the Latin of 1582, on Old French, or on the French and Italian of the 16th and 17th centuries. For Greek, a specialised model is to be compared on the same pages.
 - The names of blocks and lines are a default, the same in every notebook. A printed rule is called `CustomZone:separator`, for want of a SegmOnto name. Figures and rules come after the text of their page: their place in the reading order is the book's own step.
 - Wished for by the project lead: the final file as ALTO with the SegmOnto names, one file per page; each figure cut out and shown on the text side of the viewer.
-- `tools/freeze.py` has been tried on made-up books of one or two pages only.
+- The end of a book, and taking it up again, have been tried on a made-up book of one page only.
 - Whether a notebook gives the same final file on another computer, which the checksum supposes: not tried.
 - Orli (DOI 10.5281/zenodo.20558179, Apache 2.0) has not been tried, and no manuscript has been read.
 - Whether Kraken reads eynollah's lines better as boxes, without the added baseline: not tried.

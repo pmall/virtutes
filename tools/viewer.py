@@ -2,11 +2,10 @@
 """Make the viewer of a book: each page image with its blocks and lines boxed, its text beside it.
 
 Usage, from the workspace folder:
-    uv run tools/viewer.py <demos/book or library/book> [<title>]
+    uv run tools/viewer.py <book> [<title>]
 
-Reads the final file of that folder (text.jsonl, tools/final_file.py) and the page images of
-the book (.work/<book>/pages/<page>.png). Writes viewer/ in that folder (not in git: made
-again by this script):
+Reads, in the work folder of the book (tools/places.py), the final file (text.jsonl) and the
+page images (pages/<page>.png). Writes there viewer/:
     index.html     one HTML file holding the book's lines and their text, opened by a double
                    click: no server, nothing to install, no internet
     <page>.webp    the pages, reduced to 1,600 pixels wide
@@ -24,13 +23,12 @@ The viewer is where a person judges a reading (docs/Scan_to_viewer_flow.md).
 In a notebook:
     from viewer import make_viewer
 """
-import html, json, sys
+import html, json, re, sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from final_file import FILE, read
-from index_page import make_index
-from places import ROOT, library_dir, stop_if_frozen, work_dir
+from places import ROOT, work_dir
 
 WIDTH = 1600
 
@@ -153,39 +151,46 @@ show(start < 0 ? 0 : start);
 """
 
 
-def make_viewer(out, title=None):
-    """Write <out>/viewer/ from <out>/text.jsonl and the page images of the book; return index.html.
-    out is demos/<book>/ or library/<book>/."""
+def page_size(work, page):
+    """Width and height of a page image: from the image, or from eynollah's file if the image
+    is no longer there (tools/page_images.py)."""
+    from PIL import Image
+    png = work / "pages" / f"{page}.png"
+    if png.exists():
+        return Image.open(png).size
+    head = (work / "eynollah" / f"{page}.xml").read_text(encoding="utf-8")[:4000]
+    return tuple(int(re.search(rf'{k}="(\d+)"', head).group(1)) for k in ("imageWidth", "imageHeight"))
+
+
+def make_viewer(book, title=None):
+    """Write viewer/ in the work folder of a book; return index.html."""
     from PIL import Image
     Image.MAX_IMAGE_PIXELS = None
-    out = Path(out).resolve()
-    if out == library_dir(out):
-        stop_if_frozen(out)
-    folder = out / "viewer"
+    work = work_dir(book)
+    folder = work / "viewer"
     folder.mkdir(parents=True, exist_ok=True)
     pages = {}
-    for row in read(out / FILE):
+    for row in read(work / FILE):
         pages.setdefault(row["page"], []).append(row)
-    book = {"title": title or out.name, "pages": []}
+    shown = {"title": title or book, "pages": []}
     for name, rows in pages.items():
-        im = Image.open(work_dir(out) / "pages" / f"{name}.png")
-        scale = WIDTH / im.width
+        width, height = page_size(work, name)
+        scale = WIDTH / width
         small = folder / f"{name}.webp"
         if not small.exists():
-            im.convert("RGB").resize((WIDTH, round(im.height * scale)), Image.LANCZOS).save(small, quality=80, method=6)
+            im = Image.open(work / "pages" / f"{name}.png").convert("RGB")
+            im.resize((WIDTH, round(height * scale)), Image.LANCZOS).save(small, quality=80, method=6)
         lines = [{"block": r["block"], "zone": r["zone"], "line": r["line"], "text": r["text"],
                   "box": [round(v * scale) for v in r["box"]] if r["box"] else None} for r in rows]
-        book["pages"].append({"name": name, "image": small.name, "width": WIDTH, "height": round(im.height * scale),
+        shown["pages"].append({"name": name, "image": small.name, "width": WIDTH, "height": round(height * scale),
                               "lines": lines})
-    shown = {p["image"] for p in book["pages"]}
+    images = {p["image"] for p in shown["pages"]}
     for old in folder.iterdir():   # the images of pages no longer in the final file
-        if old.suffix in (".webp", ".jpg") and old.name not in shown:
+        if old.suffix in (".webp", ".jpg") and old.name not in images:
             old.unlink()
-    data = json.dumps(book, ensure_ascii=False).replace("</", "<\\/")
+    data = json.dumps(shown, ensure_ascii=False).replace("</", "<\\/")
     index = folder / "index.html"
-    index.write_text(PAGE.replace("__TITLE__", html.escape(book["title"])).replace("__DATA__", data), encoding="utf-8")
-    if out.parent == ROOT / "demos":
-        make_index()
+    index.write_text(PAGE.replace("__TITLE__", html.escape(shown["title"])).replace("__DATA__", data), encoding="utf-8")
     return index
 
 

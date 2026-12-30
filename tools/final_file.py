@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The final file of a book: read it, write it, take its checksum (standard library only).
 
-The final file is text.jsonl, in demos/<book>/ or library/<book>/ (tools/places.py): one row
+The final file is text.jsonl, in the work folder of the book (tools/places.py): one row
 per line of text, in reading order, and one row per block without text (a figure, a printed
 rule), after the text of its page, with line and text empty and box the place of the block. Each row is a JSON object
 with the fields below, in this order
@@ -25,14 +25,13 @@ empty line between two blocks, the blocks without text left out. It is made from
 In a notebook:
     from final_file import alto_lines, write, read, check
     rows = [...]                       # the book's own step, starting from alto_lines(...)
-    write(OUT, rows)                   # OUT: the folder given by places.output_dir()
+    write(BOOK, rows)
     check(BOOK, PAGES)                 # "recorded" the first time; then "same" or "different"
 
-The checksum of a demonstration is kept in git, in notebooks/<book>/demo.md5: recorded the
+The checksum of the sample pages is kept in git, in notebooks/<book>/sample.md5: recorded the
 first time, compared at every later run. It changes whenever the pages read or the book's own
-step change: delete demo.md5 to record the new one. The whole book is compared with the
-checksums taken when it was frozen (notebooks/<book>/checksums.md5, tools/freeze.py); until
-then check() answers "not frozen".
+step change: delete sample.md5 to record the new one. A whole book is compared with its last
+version in the library (tools/library.py); before the first one, check() answers "not finished".
 
 alto_lines() gives the lines of an ALTO file as the tool wrote them: the starting point of a
 book's step, which decides what each block and line is called and what is fixed.
@@ -46,13 +45,12 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from places import notebook_dir, output_dir
+from places import notebook_dir, work_dir
 
 FIELDS = ["page", "block", "zone", "line", "box", "text", "from"]
 FILE = "text.jsonl"
 PLAIN = "text.txt"
-DEMO = "demo.md5"
-CHECKSUMS = "checksums.md5"
+SAMPLE = "sample.md5"
 
 
 def alto_lines(path):
@@ -101,15 +99,15 @@ def page_blocks_without_text(path):
     return blocks
 
 
-def write(folder, rows):
-    """Write the rows as the final file of a folder, and its text beside it; return the
-    checksum of the final file."""
+def write(book, rows):
+    """Write the rows as the final file of a book, and its text beside it; return the checksum
+    of the final file."""
     out = []
     for n, row in enumerate(rows, 1):
         if list(row) != FIELDS:
             raise ValueError(f"row {n}: the fields must be {FIELDS}, in this order; found {list(row)}")
         out.append(json.dumps(row, ensure_ascii=False, separators=(",", ":")))
-    folder = Path(folder)
+    folder = work_dir(book)
     folder.mkdir(parents=True, exist_ok=True)
     (folder / FILE).write_bytes("".join(line + "\n" for line in out).encode("utf-8"))
     (folder / PLAIN).write_bytes(plain(rows).encode("utf-8"))
@@ -143,16 +141,16 @@ def checksum(path):
 
 def check(book, pages=None):
     """Compare the final file just made with its recorded checksum: "same" or "different".
-    A demonstration (pages given) not recorded yet is "recorded"; a whole book not frozen
-    yet is "not frozen"."""
-    found = checksum(output_dir(book, pages) / FILE)
+    Sample pages not recorded yet are "recorded"; a whole book never put in the library is
+    "not finished"."""
+    found = checksum(work_dir(book) / FILE)
     if pages is None:
-        path = notebook_dir(book) / CHECKSUMS
-        if not path.exists():
-            return "not frozen"
-        listed = dict(reversed(line.split("  ", 1)) for line in path.read_text(encoding="utf-8").splitlines())
-        return "same" if listed.get(FILE) == found else "different"
-    path = notebook_dir(book) / DEMO
+        from library import recorded, versions
+        known = versions(book)
+        if not known:
+            return "not finished"
+        return "same" if recorded(book)[f"{known[-1]}/{FILE}"] == found else "different"
+    path = notebook_dir(book) / SAMPLE
     if not path.exists():
         path.write_text(found + "\n", encoding="utf-8")
         return "recorded"

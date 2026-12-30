@@ -75,7 +75,7 @@ work_no,work,slot,version,language,copy,link,image_px,line_px,rights,download,fo
 | line_px | Pixels from one line of the main text to the next |
 | rights | The rights on the text and on the images |
 | download | Size to download |
-| folder | The name of the version's folder in `notebooks/` and `library/` |
+| folder | The name of the book's folder in `notebooks/` and `library/` |
 | status | `proposed` until the person has judged the viewer of its sample pages, then `kept` |
 | choice | Why this version and this copy, in a sentence or two (the others looked at are in the work's document); for an empty slot, why no version qualifies |
 | note | What the volumes hold, other copies known, what is still to verify |

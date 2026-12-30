@@ -4,9 +4,11 @@
 Usage, from the workspace folder:
     uv run tools/page_images.py <book> <file in source/> <first> [<last>] [--prefix p]
 
-Writes .work/<book>/pages/<prefix><number>.png for each image from <first> to <last>
+Writes notebooks/<book>/work/pages/<prefix><number>.png for each image from <first> to <last>
 (p0134.png). The image is taken as the library delivered it and written without loss:
-nothing is resized, straightened or cleaned. A page already there is not made again.
+nothing is resized, straightened or cleaned. A page already there is not made again, nor, in a
+notebook, one already read whose image is in the viewer: these images are large, and only the
+layout, the reading and the first making of the viewer need them.
 
 <number> is the position of the image in its file: the number at the end of the image's name
 in an archive (b31364317_0134.jp2 and 0134.jpg are image 134), the page of a PDF. It is not
@@ -57,6 +59,12 @@ def image_numbers(source):
     with zipfile.ZipFile(source) as z:
         return sorted(int(m.group(1)) for n in z.namelist()
                       if (m := re.search(r"(?:^|[_/])(\d+)\.(jp2|jpg)$", n)))
+
+
+def already_read(book, page):
+    """True if a page has its layout, its reading and its image in the viewer."""
+    work = work_dir(book)
+    return all((work / f).exists() for f in (f"eynollah/{page}.xml", f"kraken/{page}.xml", f"viewer/{page}.webp"))
 
 
 def make_pages(book, file, first, last=None, prefix="p"):

@@ -18,9 +18,8 @@ One self-contained folder for all books. It is a git repository. Every path in t
         Pilot_works_all_versions.csv     the edition map: every known version of the pilot works
         Pilot_selected_versions.csv      the selection: one row per work and slot
     references/                      articles the project relies on (README.md lists them)
-    notebooks/<book>/                how each book is made
-    library/README.txt, <book>/      the books, worked on then finished: what goes to the university's storage
-    demos/<book>/                    a few pages of a book, to judge its reading
+    notebooks/<book>/                a book: how it is made, and the place where it is worked on
+    library/<book>/                  a finished book, on its way to or from the storage
 ```
 
 ## The folders of a book
@@ -29,38 +28,29 @@ A book has the same folder name everywhere: `<work number>_<Work>_<slot>_<editor
 
 ```
 notebooks/<book>/
-    notebook.py              every step, from the scans to the viewer
+    notebook.py              every step, from the scans to the library
     sources.csv              the scans: name, size, checksum, address
-    demo.md5                 the checksum of the final file of the demonstration
-    checksums.md5            once the book is frozen: every file of library/<book>/, with its checksum
-library/<book>/          while the book is worked on
-    source/                  the scans, as the holding library delivered them
-    viewer/                  index.html and the reduced page images
-    text.jsonl               the final file: one row per line of text or block without text
-    text.txt                 the same text, for reading
-library/<book>/          once the book is frozen: the six files of library/README.txt
-demos/
-    index.html               the page that lists the demonstrations
-    <book>/                  viewer/, text.jsonl and text.txt, for a few pages
+    sample.md5               before the book is finished: the checksum of the text of the sample pages
+    checksums.md5            every file put in the library for this book, with its checksum
+    work/                    everything in progress, not in git
+        source/                  the scans, as the holding library delivered them
+        pages/                   the page images without loss, large; made again when needed
+        eynollah/, kraken/       what the tools wrote: the layout and the reading of each page
+        viewer/                  index.html and the reduced page images
+        text.jsonl, text.txt     the final file, and the same text for reading
 ```
 
-A notebook that reads some pages (`PAGES`) writes to `demos/`; one that reads the whole book (`PAGES = None`) writes to `library/`.
+**One rule: a book is worked on in its `work/` folder, and only finished things enter `library/`.** The last step of the notebook puts them there ([`tools/library.py`](../tools/library.py)): packed, checksummed, in a folder named by the date, which never changes. A correction makes another version beside it. What such a folder holds: [`library/README.txt`](../library/README.txt).
 
-The tools also need files on the way: the page images without loss, eynollah's layout and Kraken's reading. They are in `.work/<book>/`, on the computer that does the work only. They are never kept with the book, and are deleted when it is frozen.
+`library/` is a passage between this folder and the storage, not a complete copy: a book that is stored can be deleted from it, and brought back to be worked on again. The procedure, both ways: [`skills/read-book/SKILL.md`](../skills/read-book/SKILL.md).
 
 A page is named after its image in the source: `p0134` is image 134 of the book's archive or page 134 of its PDF. It is not the printed page number. A book in several files gives each its own prefix.
 
-## A finished book
-
-When a whole book is judged good, [`tools/freeze.py`](../tools/freeze.py) makes it final: six files that never change again, made for plain storage that a few people can reach. What they are, how a book is read, checked and added: [`library/README.txt`](../library/README.txt), which goes to the storage with the books.
-
-The list of checksums is in two places on purpose: in git, as the record of what was produced; with the book, so that whoever holds a copy can check it.
-
 ## What is in git and what is not
 
-**In git:** the documents, the tools, the tables of `catalogue/`, and all of `notebooks/`, with, for a book downloaded page by page, the list of its pages with their addresses and checksums (`<id>_pages.csv`).
+**In git:** the documents, the tools, the tables of `catalogue/`, and all of `notebooks/` but the `work/` folders. So git knows every file of the library by its checksum, without holding it: `uv run tools/library.py check` compares.
 
-**Not in git:** `library/` (but its `README.txt`), `demos/`, `.work/`, the model files and the article PDFs. The scans are fetched again from the addresses of `sources.csv` and checked against its checksums; the rest is made again by the notebook.
+**Not in git:** the `work/` folders, `library/` (but its `README.txt`), the model files and the article PDFs. The scans are fetched again from the storage, or from the addresses of `sources.csv`, and checked; the rest is made again by the notebook.
 
 ## The list of source files
 

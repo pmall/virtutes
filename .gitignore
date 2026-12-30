@@ -1,9 +1,8 @@
-# What the notebooks work from and make (docs/Folder_structure.md): the scans and the finished
-# books, the demonstrations, and the files made on the way
+# Where a book is worked on, and the finished books on their way to or from the storage
+# (docs/Folder_structure.md)
+/notebooks/*/work/
 /library/*
 !/library/README.txt
-/demos/
-/.work/
 
 # The model files, fetched by tools/models.py (models.csv gives their address and checksum)
 models/

@@ -24,7 +24,7 @@ UA = "Mozilla/5.0 (research-client)"
 PAUSE = 2
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sources
-from places import source_dir, stop_if_frozen
+from places import source_dir
 
 
 def fetch(url, dest, tries=5):
@@ -70,7 +70,6 @@ def main(argv):
     if len(argv) < 2:
         sys.exit(__doc__)
     folder, items = argv[0], argv[1:]
-    stop_if_frozen(folder)
     d = source_dir(folder)  # library files, kept as delivered
     d.mkdir(parents=True, exist_ok=True)
     for item in items:

@@ -26,14 +26,14 @@ def _(mo):
 
     This notebook does every step of `docs/Scan_to_viewer_flow.md`: it checks the source files,
     makes the page images, finds the layout with eynollah, reads the lines with Kraken, names
-    the blocks and lines with SegmOnto in the final file, and makes the viewer.
+    the blocks and lines with SegmOnto in the final file, makes the viewer and, once the book
+    is judged good, puts it into the library. Everything in progress is in `work/`, beside it.
 
     This is the default notebook, the same for every book: nothing here is yet proper to this
     book. Its own fixes go in step 5.
 
     For now it reads five pages (`PAGES`), taken by their position in the book, not looked at.
     With `PAGES = None` it reads the whole book. A page already read is not read again.
-    Some pages are a demonstration and go to `demos/`; the whole book goes to `library/`.
     """)
     return
 
@@ -48,31 +48,33 @@ def _():
     # The pages read (prefix + number of the image in its file); None for the whole book.
     PAGES = ["p0090", "p0155", "p0220", "p0290", "p0355"]
     READING_MODEL = "PP-OCRv6 (medium)"   # a name of models.csv
-    return PAGES, READING_MODEL, SOURCES, TITLE
+    # True once the user has judged the whole book good: the last step puts it into library/.
+    FINISHED = False
+    return FINISHED, PAGES, READING_MODEL, SOURCES, TITLE
 
 
 @app.cell
-def _(BOOK, PAGES, SOURCES):
-    # Step 1. The source files: each must be in sources.csv, be in library/<book>/source/ and
+def _(BOOK, SOURCES):
+    # Step 1. The source files: each must be in sources.csv, be in work/source/ and
     # have the checksum listed there. Otherwise the notebook stops and gives the file's address.
-    from places import output_dir
     from sources import require
 
-    OUT = output_dir(BOOK, PAGES)   # demos/<book>/ or library/<book>/
     sources = dict(zip(SOURCES, require(BOOK, list(SOURCES.values()))))
-    return OUT, sources
+    return (sources,)
 
 
 @app.cell
 def _(BOOK, PAGES, sources):
-    # The page images, as the library delivered them (.work/<book>/pages/).
-    from page_images import image_numbers, make_pages
+    # The page images, as the library delivered them (work/pages/). A page
+    # already read is not taken out again.
+    from page_images import already_read, image_numbers, make_pages
 
     pages = []
     for _prefix, _source in sources.items():
         for _number in image_numbers(_source.path):
             if PAGES is None or f"{_prefix}{_number:04d}" in PAGES:
-                make_pages(BOOK, _source.name, _number, prefix=_prefix)
+                if not already_read(BOOK, f"{_prefix}{_number:04d}"):
+                    make_pages(BOOK, _source.name, _number, prefix=_prefix)
                 pages.append(f"{_prefix}{_number:04d}")
     assert PAGES is None or sorted(pages) == sorted(PAGES), "a page of PAGES is not in the source files"
     return (pages,)
@@ -81,7 +83,7 @@ def _(BOOK, PAGES, sources):
 @app.cell
 def _(BOOK, pages):
     # Step 2. Layout: eynollah finds the blocks of each page, their kind, their lines and the
-    # reading order (.work/<book>/eynollah/).
+    # reading order (work/eynollah/).
     from read_pages import layout, reading
 
     layouts = layout(BOOK, pages)
@@ -90,14 +92,14 @@ def _(BOOK, pages):
 
 @app.cell
 def _(BOOK, READING_MODEL, layouts, reading):
-    # Steps 3 and 4. Each layout is adapted for Kraken (kraken_in/), then Kraken reads
-    # its lines (kraken/).
+    # Steps 3 and 4. Each layout is adapted for Kraken (work/kraken_in/), then Kraken reads
+    # its lines (work/kraken/).
     readings = reading(BOOK, [_f.stem for _f in layouts], READING_MODEL)
     return (readings,)
 
 
 @app.cell
-def _(BOOK, OUT, PAGES, layouts, readings):
+def _(BOOK, PAGES, layouts, readings):
     # Step 5. The book's own step: from Kraken's files to the final file. For now only the
     # names: eynollah's kinds of block, named with SegmOnto. Eynollah calls "heading" both a
     # running head and a chapter heading, and "paragraph" a page number or a footnote.
@@ -126,25 +128,38 @@ def _(BOOK, OUT, PAGES, layouts, readings):
         for _n, _b in enumerate(page_blocks_without_text(_layout), len(_blocks) + 1):
             rows.append({"page": _file.stem, "block": _n, "zone": WITHOUT_TEXT.get(_b["kind"], "CustomZone"),
                          "line": "", "box": _b["box"], "text": "", "from": [_b["id"]]})
-    checksum = write(OUT, rows)
-    # The checksum of a demonstration: recorded in demo.md5 the first time, compared afterwards.
-    # After a change of PAGES or of this step, delete that file to record anew. The whole book
-    # is compared with checksums.md5, written when it is frozen (tools/freeze.py).
+    checksum = write(BOOK, rows)
+    # The checksum of the sample pages: recorded in sample.md5 the first time, compared
+    # afterwards. After a change of PAGES or of this step, delete that file to record anew.
+    # A whole book is compared with its last version in the library (checksums.md5).
     recorded = check(BOOK, PAGES)
     return checksum, recorded, rows
 
 
 @app.cell
-def _(BOOK, OUT, ROOT, TITLE, checksum, mo, recorded, rows):
+def _(BOOK, ROOT, TITLE, checksum, mo, recorded, rows):
     # Step 6. The viewer.
     from viewer import make_viewer
 
-    _index = make_viewer(OUT, TITLE)
+    index = make_viewer(BOOK, TITLE)
     _pages = len({_r["page"] for _r in rows})
-    _state = {"recorded": "now recorded in `demo.md5`", "same": "the same as recorded",
-              "different": "**not the one recorded**", "not frozen": "not frozen yet"}[recorded]
+    _state = {"recorded": "now recorded in `sample.md5`", "same": "the same as recorded",
+              "different": "**not the one recorded**", "not finished": "not in the library yet"}[recorded]
     print(f"{BOOK}: {_pages} pages, {len(rows)} lines, final file {checksum} ({recorded})")
-    mo.md(f"{_pages} pages, {len(rows)} lines. Final file: md5 `{checksum}`, {_state}. Viewer: `{_index.relative_to(ROOT)}`")
+    mo.md(f"{_pages} pages, {len(rows)} lines. Final file: md5 `{checksum}`, {_state}. Viewer: `{index.relative_to(ROOT)}`")
+    return (index,)
+
+
+@app.cell
+def _(BOOK, FINISHED, PAGES, index, mo):
+    # Step 7. The end of the work: the scans, the viewer, the readings and the text are packed
+    # with their checksums into library/, as a new version (tools/library.py).
+    from library import finish
+
+    _said = finish(BOOK, PAGES) if FINISHED and index else "Not finished: `FINISHED` is `False`."
+    if FINISHED:
+        print(_said)
+    mo.md(_said)
     return
 
 

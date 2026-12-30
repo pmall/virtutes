@@ -4,16 +4,16 @@
 docs/Scan_to_viewer_flow.md describes the steps. A book's notebook calls the two functions:
 
     from read_pages import layout, reading
-    layout(BOOK, pages)                         # step 2: .work/<book>/eynollah/<page>.xml (PAGE XML)
+    layout(BOOK, pages)                         # step 2: eynollah/<page>.xml (PAGE XML)
     reading(BOOK, pages, "PP-OCRv6 (medium)")   # steps 3 and 4: kraken_in/<page>.xml,
                                                 # then kraken/<page>.xml (ALTO)
 
-pages is the list of page names (p0134: the image .work/<book>/pages/p0134.png). The models are
-those of models.csv, asked by name (tools/models.py).
+pages is the list of page names (p0134: the image pages/p0134.png). All these folders are in
+notebooks/<book>/work/. The models are those of models.csv, asked by name (tools/models.py).
 
 A page whose file is already there is not made again: a run that stops (a whole book takes
 hours) goes on from where it stopped. So after changing the options or the model, delete
-.work/<book>/eynollah/ or kraken/ first, or the old files stay.
+eynollah/ or kraken/ of the work folder first, or the old files stay.
 
 Both programs are started from the workspace folder with paths relative to it, so that
 their files hold no path of the computer. They are started through Python (not through the

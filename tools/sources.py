@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """The source files of a book: its list, and the one way to get them (standard library only).
 
-Each book has notebooks/<book>/sources.csv, kept in git: one row per file of
-library/<book>/source/ that the book works from, with its size, its checksum (md5) and the address it can be
+Each book has notebooks/<book>/sources.csv, kept in git: one row per scan
+file the book works from (notebooks/<book>/work/source/), with its size, its checksum (md5) and the address it can be
 fetched from. Columns: file, bytes, md5, address. The libraries' own records (*.json), which the
 download tools fetch again, and the page lists (*_pages.csv), which are in git themselves,
 are not listed.
@@ -27,7 +27,7 @@ from collections import namedtuple
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from places import name as book_name, notebook_dir, source_dir
+from places import notebook_dir, source_dir
 
 COLUMNS = ["file", "bytes", "md5", "address"]
 LIST = "sources.csv"
@@ -67,10 +67,10 @@ def add(book, name, size, md5sum, address):
 def problem(book, name, rows):
     """Why this file cannot be used, or None if it is exactly the listed one."""
     if name not in rows:
-        return f"{name}: not in notebooks/{book_name(book)}/{LIST}"
+        return f"{name}: not in notebooks/{book}/{LIST}"
     path = source_dir(book) / name
     if not path.is_file():
-        return (f"{name}: missing from library/{book_name(book)}/source/ "
+        return (f"{name}: missing from notebooks/{book}/work/source/ "
                 f"(address: {rows[name]['address']})")
     found = md5(path)
     if found != rows[name]["md5"]:

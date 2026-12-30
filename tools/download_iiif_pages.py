@@ -34,7 +34,7 @@ PAUSE = 1
 PACK_TIME = (2026, 11, 12, 16, 50, 14)  # stored for every image, so that packing is repeatable
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sources
-from places import notebook_dir, source_dir, stop_if_frozen
+from places import notebook_dir, source_dir
 
 
 def get(url, dest=None, tries=5):
@@ -109,7 +109,6 @@ def main(argv):
     if sources.problem(folder, packed, sources.listed(folder)) is None:
         print(f"{folder}: {packed} already downloaded and verified", flush=True)
         return
-    stop_if_frozen(folder)
     work = vdir / f"{ident}.parts"
     work.mkdir(parents=True, exist_ok=True)
     mpath = vdir / f"{ident}_manifest.json"

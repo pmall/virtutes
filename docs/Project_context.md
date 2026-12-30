@@ -33,7 +33,7 @@ Five spreadsheets, one per continent, in [`catalogue/`](../catalogue/) (copies; 
 
 1. **Finding and obtaining the versions.** For each work, list every known edition and translation, choose the ones to use by the project's criteria, and download them.
 2. **From the scans to the text.** For each chosen version, read its scans so that every line of text keeps its page and its place on the page image, and show the result in a viewer where a person checks it.
-3. **From the texts to plants and virtues.** Find the plant entries, the uses, the plants' identities and the classes of virtues. Not started.
+3. **From the texts to plants and virtues.** Find the plant entries, the uses, the plants' identities and the classes of virtues, in a shared database. Not started; it will have a repository of its own, which starts from the texts of the finished books.
 
 **Stage 1: an AI assistant searches and proposes.** Listing the editions of one work means searching library catalogues, bibliographies and digital libraries across the web, then checking each candidate against the criteria (complete, free of copyright, downloadable, good enough scans). This takes a person countless hours per work; an assistant does it in a fraction of that time. A search of this kind does not give the same result twice, so what makes it verifiable is what it leaves behind: the list of every version found, the rule that decided each choice, and for each downloaded file its exact address and checksum. Methods: [`Edition_mapping_method.md`](Edition_mapping_method.md), [`Version_selection_method.md`](Version_selection_method.md).
 
@@ -57,9 +57,9 @@ For each work, up to three versions are used: original language, English, French
 |---|---|---|
 | Map every known version of a work | [`Edition_mapping_method.md`](Edition_mapping_method.md) | [`catalogue/Pilot_works_all_versions.csv`](../catalogue/Pilot_works_all_versions.csv) |
 | Choose the versions to use | [`Version_selection_method.md`](Version_selection_method.md) | `catalogue/Pilot_selected_versions.csv` |
-| Download them | [`Folder_structure.md`](Folder_structure.md) | The scans, in `library/<book>/source/`, and their list, in `notebooks/<book>/sources.csv` |
-| Read the scans, fix what is proper to the book, make the viewer | [`Scan_to_viewer_flow.md`](Scan_to_viewer_flow.md) | In `library/<book>/`, the final file and the viewer |
-| Make the book final and store it | [`library/README.txt`](../library/README.txt) | Six files, for the university's storage |
+| Download them | [`Folder_structure.md`](Folder_structure.md) | The scans, and their list, `notebooks/<book>/sources.csv` |
+| Read the scans, fix what is proper to the book, make the viewer | [`Scan_to_viewer_flow.md`](Scan_to_viewer_flow.md) | The final file and the viewer |
+| Finish the book and store it | [`Folder_structure.md`](Folder_structure.md) | A folder for the university's storage ([`library/README.txt`](../library/README.txt)) |
 | Cut into plant entries, translate, extract the uses, identify the plants, classify the virtues, publish | Not yet defined; positions below, and [`Staub_2015_classification_summary.md`](Staub_2015_classification_summary.md) for the classification | |
 
 ## The presentation deck and the reference articles
@@ -89,8 +89,7 @@ Proposals, read only in part by the team; not decisions.
 - Reference lists for species and for virtues (see the Staub 2015 summary for the virtues).
 - What place and date mean on the map.
 - How much validation time the specialists have.
-- The database that will hold the text of the finished books, from their `text.jsonl`.
-- The storage at the university for `library/`: a folder that a few people can reach, about 1.6 GB a book (projected from the demonstrations), mostly the scans. To ask for. Once its address is known, two commands are to be written: one that stores a finished book there, one that brings a book back, checks it against its `checksums.md5` in git and unpacks it, so that git and the storage together are enough to work from any computer. Whether a corrected book is stored beside the earlier one or in its place is to be decided (proposal: beside it). If the books are ever to be public, the terms of reuse of the scans are to be looked up (only their holders are recorded).
+- The storage at the university for `library/`: a folder that a few people can reach, about 1.8 GB a book (projected from sample pages), mostly the scans. To ask for. Once its address is known, copying a book to and from it is to be made a command of `tools/library.py`. If the books are ever to be public, the terms of reuse of the scans are to be looked up (only their holders are recorded).
 - The chapters on animals and minerals, in Dioscorides and Mattioli: to set apart from the plants.
 - The death dates of editors and translators, on which the copyright rests, are from memory: not checked.
 
@@ -100,8 +99,8 @@ Proposals, read only in part by the team; not decisions.
 - **Slot**: one of the three places a version can fill for a work: original language, English, French.
 - **Scan**: pictures of the pages of a book, as opposed to a **typed text**, a text available as characters.
 - **Library**: in the documents, an institution that holds books; `library/` is the project's own folder of books.
-- **Demonstration**: a few pages of a book, read to judge the result before reading the whole book.
-- **Frozen book**: a finished book, whose files no longer change.
+- **Sample pages**: a few pages of a book, read to judge the result before reading the whole book.
+- **Finished book**: a book judged good and put in `library/`. Each correction makes a new, dated version of its files; the earlier ones do not change.
 - **Final file**: `text.jsonl`, the one file that holds the text of a version, line by line, each line with its page and its place on the image.
 - **Use record**: one statement that one plant, used one way, has one effect, with its quotation.
 - **Emic / etic**: in the text's own terms / in modern scientific terms.
