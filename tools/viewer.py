@@ -9,7 +9,7 @@ the book (.work/<book>/pages/<page>.png). Writes viewer/ in that folder (not in 
 again by this script):
     index.html     one HTML file holding the book's lines and their text, opened by a double
                    click: no server, nothing to install, no internet
-    <page>.jpg     the pages, reduced to 1,600 pixels wide
+    <page>.webp    the pages, reduced to 1,600 pixels wide
 The folder can be copied or sent as it is (a zip) to anyone with a web browser.
 
 The pages shown are those that have rows in the final file, in its order. Left, the page
@@ -170,18 +170,22 @@ def make_viewer(out, title=None):
     for name, rows in pages.items():
         im = Image.open(work_dir(out) / "pages" / f"{name}.png")
         scale = WIDTH / im.width
-        jpg = folder / f"{name}.jpg"
-        if not jpg.exists():
-            im.convert("RGB").resize((WIDTH, round(im.height * scale)), Image.LANCZOS).save(jpg, quality=82)
+        small = folder / f"{name}.webp"
+        if not small.exists():
+            im.convert("RGB").resize((WIDTH, round(im.height * scale)), Image.LANCZOS).save(small, quality=80, method=6)
         lines = [{"block": r["block"], "zone": r["zone"], "line": r["line"], "text": r["text"],
                   "box": [round(v * scale) for v in r["box"]] if r["box"] else None} for r in rows]
-        book["pages"].append({"name": name, "image": jpg.name, "width": WIDTH, "height": round(im.height * scale),
+        book["pages"].append({"name": name, "image": small.name, "width": WIDTH, "height": round(im.height * scale),
                               "lines": lines})
+    shown = {p["image"] for p in book["pages"]}
+    for old in folder.iterdir():   # the images of pages no longer in the final file
+        if old.suffix in (".webp", ".jpg") and old.name not in shown:
+            old.unlink()
     data = json.dumps(book, ensure_ascii=False).replace("</", "<\\/")
     index = folder / "index.html"
     index.write_text(PAGE.replace("__TITLE__", html.escape(book["title"])).replace("__DATA__", data), encoding="utf-8")
     if out.parent == ROOT / "demos":
-        make_index("demos")
+        make_index()
     return index
 
 

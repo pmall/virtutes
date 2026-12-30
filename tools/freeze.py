@@ -10,28 +10,34 @@ notebook and the tools are committed and pushed. The script then
        is on the shared repository, so that anyone can find it again;
     2. runs the notebook (the pages already read are not read again: after a change of the
        options or of a model, delete .work/<book>/ first);
-    3. writes library/<book>/ORIGIN.txt: the book, the repository and the commit;
-    4. writes library/<book>/checksums.md5: every file of the folder, the scans included;
-       and the same list in notebooks/<book>/checksums.md5, to commit;
-    5. adds the book to library/index.html and deletes the files made on the way (.work/<book>/).
+    3. packs source/ into sources.zip and viewer/ into viewer.zip, reads every file back from
+       the zips and compares it with the original;
+    4. writes ORIGIN.txt: the book, the repository and the commit; and checksums.md5: every file
+       of the folder, with the same list in notebooks/<book>/checksums.md5, to commit;
+    5. deletes source/, viewer/ and the files made on the way (.work/<book>/).
 
-library/<book>/ is then complete by itself and ready to be copied to a server. To check a copy,
-from inside the folder:
+library/<book>/ is then six files, complete by themselves, to store anywhere:
+    sources.zip  viewer.zip  text.jsonl  text.txt  checksums.md5  ORIGIN.txt
+To check a copy, from inside the folder:
     md5sum -c checksums.md5
+To see the book: unpack viewer.zip, open index.html in the folder it gives.
 
-The tools refuse to change a frozen book. To correct one: delete its ORIGIN.txt, and freeze it
-again after the correction.
+The images are already compressed: the zips are for having one file, not for the size. The same
+files always give the same zip.
+
+The tools refuse to change a frozen book. To correct one: unpack sources.zip in its folder
+(it gives source/ back), delete ORIGIN.txt and the two zips, and freeze it again after the correction.
 """
-import hashlib, shutil, subprocess, sys, time
+import hashlib, shutil, subprocess, sys, time, zipfile
 
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from final_file import CHECKSUMS, FILE, PLAIN, read
-from index_page import make_index
-from places import ORIGIN, ROOT, notebook_dir, library_dir, stop_if_frozen, work_dir
+from places import ORIGIN, ROOT, library_dir, notebook_dir, source_dir, stop_if_frozen, work_dir
 from sources import listed, md5
 
+PACK_TIME = (2026, 1, 1, 0, 0, 0)   # stored for every file, so that packing is repeatable
 SHARED = ["tools", "pyproject.toml", "uv.lock", "models.csv"]   # what every book depends on
 
 
@@ -58,19 +64,27 @@ def repository():
     return url.removesuffix(".git")
 
 
-def files_of(folder):
-    """Every file of the book, sorted; stop if one should not be there."""
-    pages = {row["page"] for row in read(folder / FILE)}
-    images = {p.stem for p in (folder / "viewer").glob("*.jpg")}
-    if pages != images:
-        sys.exit(f"viewer/ and {FILE} do not hold the same pages: {sorted(pages ^ images)[:10]}")
-    files = sorted(p for p in folder.rglob("*") if p.is_file() and p.name not in (CHECKSUMS, ORIGIN))
-    unknown = [str(p.relative_to(folder)) for p in files
-               if p.parent not in (folder / "source", folder / "viewer") and p.name not in (FILE, PLAIN)]
-    unknown += [p.name for p in files if p.suffix == ".part" or p.parent.suffix == ".parts"]
-    if unknown:
-        sys.exit(f"not one of the files of a finished book: {unknown[:10]}")
-    return files
+def pack(folder, target, top):
+    """Pack the files of a folder into a zip, under the folder name top; read them back and stop
+    if one differs."""
+    files = sorted(p for p in folder.rglob("*") if p.is_file())
+    if not files:
+        sys.exit(f"nothing in {folder.relative_to(ROOT)}")
+    with zipfile.ZipFile(target, "w") as z:
+        for p in files:
+            info = zipfile.ZipInfo(f"{top}/{p.relative_to(folder).as_posix()}", date_time=PACK_TIME)
+            info.external_attr = 0o644 << 16
+            info.compress_type = zipfile.ZIP_DEFLATED if p.suffix in (".html", ".json", ".csv") else zipfile.ZIP_STORED
+            with open(p, "rb") as f, z.open(info, "w", force_zip64=True) as out:
+                shutil.copyfileobj(f, out, 1 << 20)
+    with zipfile.ZipFile(target) as z:
+        for p in files:
+            h = hashlib.md5()
+            with z.open(f"{top}/{p.relative_to(folder).as_posix()}") as f:
+                for block in iter(lambda: f.read(1 << 20), b""):
+                    h.update(block)
+            if h.hexdigest() != md5(p):
+                sys.exit(f"{target.name}: {p.name} is not the same in the zip")
 
 
 def main(argv):
@@ -88,20 +102,30 @@ def main(argv):
     if not (folder / FILE).exists() or (folder / FILE).stat().st_mtime < start - 1:
         sys.exit("the notebook did not make the whole book: set PAGES = None")
 
-    origin = (f"book: {book}\nrepository: {repository()}\ncommit: {commit}\n"
-              f"made by: notebooks/{book}/notebook.py\nto check the files: md5sum -c {CHECKSUMS}\n").encode("utf-8")
-    sums = {str(p.relative_to(folder)): md5(p) for p in files_of(folder)}
+    pages = {row["page"] for row in read(folder / FILE)}
+    images = {p.stem for p in (folder / "viewer").glob("*.webp")}
+    if pages != images:
+        sys.exit(f"viewer/ and {FILE} do not hold the same pages: {sorted(pages ^ images)[:10]}")
     for name, row in listed(book).items():
-        if sums.get(f"source/{name}") != row["md5"]:
+        path = source_dir(book) / name
+        if not path.is_file() or md5(path) != row["md5"]:
             sys.exit(f"source/{name}: missing, or not the checksum of sources.csv")
+
+    pack(source_dir(book), folder / "sources.zip", "source")
+    pack(folder / "viewer", folder / "viewer.zip", book)
+    origin = (f"book: {book}\nrepository: {repository()}\ncommit: {commit}\n"
+              f"made by: notebooks/{book}/notebook.py\n"
+              f"to see the book: unpack viewer.zip and open index.html\n"
+              f"to check the files: md5sum -c {CHECKSUMS}\n").encode("utf-8")
+    sums = {name: md5(folder / name) for name in ("sources.zip", "viewer.zip", FILE, PLAIN)}
     sums[ORIGIN] = hashlib.md5(origin).hexdigest()
     text = "".join(f"{s}  {n}\n" for n, s in sorted(sums.items()))
     (folder / CHECKSUMS).write_text(text, encoding="utf-8")
     (notebook_dir(book) / CHECKSUMS).write_text(text, encoding="utf-8")
-    (folder / ORIGIN).write_bytes(origin)   # last: from here on the book is frozen
-    make_index("library")
-    shutil.rmtree(work_dir(book), ignore_errors=True)
-    print(f"library/{book}: {len(sums)} files, frozen. Now commit notebooks/{book}/{CHECKSUMS}")
+    (folder / ORIGIN).write_bytes(origin)   # from here on the book is frozen
+    for done in (source_dir(book), folder / "viewer", work_dir(book)):
+        shutil.rmtree(done, ignore_errors=True)
+    print(f"library/{book}: frozen. Now commit notebooks/{book}/{CHECKSUMS}")
 
 
 if __name__ == "__main__":

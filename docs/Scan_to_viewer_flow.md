@@ -97,7 +97,7 @@ Proposal, not tried: Modal, or the university's server. First the five pages of 
 - Which reading model is best for each language and type. The pinned one has not been judged on Greek (Hort, Wellmann), on the Latin of 1582, on Old French, or on the French and Italian of the 16th and 17th centuries. For Greek, a specialised model is to be compared on the same pages.
 - The names of blocks and lines are a default, the same in every notebook. A printed rule is called `CustomZone:separator`, for want of a SegmOnto name. Figures and rules come after the text of their page: their place in the reading order is the book's own step.
 - Wished for by the project lead: the final file as ALTO with the SegmOnto names, one file per page; each figure cut out and shown on the text side of the viewer.
-- `tools/freeze.py` has been tried on a made-up book of two pages only.
+- `tools/freeze.py` has been tried on made-up books of one or two pages only.
 - Whether a notebook gives the same final file on another computer, which the checksum supposes: not tried.
 - Orli (DOI 10.5281/zenodo.20558179, Apache 2.0) has not been tried, and no manuscript has been read.
 - Whether Kraken reads eynollah's lines better as boxes, without the added baseline: not tried.
