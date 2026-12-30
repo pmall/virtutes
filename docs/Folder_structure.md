@@ -19,7 +19,7 @@ One self-contained folder for all books. It is a git repository. Every path in t
         Pilot_selected_versions.csv      the selection: one row per work and slot
     references/                      articles the project relies on (README.md lists them)
     notebooks/<book>/                how each book is made
-    library/<book>/                  the books: what is kept on the university's storage
+    library/README.txt, <book>/      the books, worked on then finished: what goes to the university's storage
     demos/<book>/                    a few pages of a book, to judge its reading
 ```
 

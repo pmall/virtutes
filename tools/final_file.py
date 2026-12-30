@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""The final file of a version: read it, write it, take its checksum (standard library only).
+"""The final file of a book: read it, write it, take its checksum (standard library only).
 
-The final file is text.jsonl, in demos/<book>/ or library/<book>/ (tools/places.py): one row per line of text, in reading
-order, and one row per block without text (a figure, a printed rule), after the text of its
-page, with line and text empty and box the place of the block. Each row is a JSON object
+The final file is text.jsonl, in demos/<book>/ or library/<book>/ (tools/places.py): one row
+per line of text, in reading order, and one row per block without text (a figure, a printed
+rule), after the text of its page, with line and text empty and box the place of the block. Each row is a JSON object
 with the fields below, in this order
 (docs/Scan_to_viewer_flow.md, "The final file"):
     page    the name of the page image, without its ending

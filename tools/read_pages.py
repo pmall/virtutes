@@ -20,7 +20,7 @@ their files hold no path of the computer. They are started through Python (not t
 commands "eynollah" and "kraken" of .venv/bin), which works wherever the workspace folder is.
 
 Eynollah is given all the pages at once, in a folder of links (eynollah_in/, removed
-afterwards), and Kraken all the pages in one command: the models are loaded once.
+afterwards), and Kraken 50 at a time: the models are not loaded again for each page.
 
 Not a command.
 """

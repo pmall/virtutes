@@ -10,7 +10,7 @@ Projects die when their context piles up: notes on notes, the same fact in three
 
 From old herbals, extract every statement "plant X, prepared this way, is good for Y", tied to its page. The user chooses the books and judges the readings; the assistant does the rest.
 
-A book goes through: its editions are mapped (skill `map-editions`), one is chosen and its scans downloaded (skill `select-and-download`), its notebook reads a few pages into `demos/`, the user judges them in the viewer, the notebook is corrected, the whole book is read on a graphics card into `library/`, the user has it frozen and stored (`library/README.txt`). What comes after the text (plant entries, uses) is not defined yet.
+A book goes through: its editions are mapped (skill `map-editions`), one is chosen and its scans downloaded (skill `select-and-download`), its notebook reads a few pages into `demos/`, the user judges them in the viewer, the notebook is corrected, the whole book is read on a graphics card into `library/` (`docs/Scan_to_viewer_flow.md`), the user judges it and has it frozen and stored (`library/README.txt`). The texts of the finished books then go into a database, for the study of the plants and their uses: not defined yet.
 
 `tools/` and `notebooks/<book>/` are the code; `library/` and `demos/` are what it makes, outside git (`docs/Folder_structure.md`).
 
@@ -50,7 +50,7 @@ Never state the same thing in two places: link to it. Do not write dates, progre
 ## Rules
 
 - **Never install anything without asking.** Python and its packages go through `uv` only (`README.md`, "Setting up"); run scripts with `uv run`.
-- **`source/` is read-only.** Never modify, rename, unpack in place or delete what a library delivered.
+- **`source/` is read-only.** Never modify, rename, unpack in place or delete what a library delivered; only `tools/freeze.py` packs it.
 - **What a notebook makes is never edited by hand** (`.work/`, `demos/`, `library/`): change the notebook and run it again.
 - **A frozen book does not change** (`library/<book>/ORIGIN.txt` exists). Freezing one, or unfreezing it to correct it, is the user's decision.
 - **Every fix proper to a book goes in its notebook, and only the user judges a reading, in the viewer**: `docs/Scan_to_viewer_flow.md`, "The rules".

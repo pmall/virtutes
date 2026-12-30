@@ -12,7 +12,7 @@ One notebook per book does everything in order (a marimo notebook: a notebook ke
 
 | Step | What it does | What it gives |
 |---|---|---|
-| 1 | Download the source files from the library and check them against their recorded checksums | The scans |
+| 1 | Check the scans, already downloaded, against their recorded checksums, and take out the page images | One image per page |
 | 2 | **Layout.** Eynollah finds the blocks of each page, their kind, their lines and the reading order | One PAGE XML file per page |
 | 3 | **Adapting for Kraken.** The same for every book; nothing but what Kraken needs to read the file | One adapted PAGE XML file per page |
 | 4 | **Reading.** Kraken reads each line | One ALTO file per page |
@@ -69,7 +69,7 @@ Beside it, `text.txt` holds the same text for reading, page by page, without the
 | SegmOnto | Names of blocks and lines | 0.9 | https://segmonto.github.io/ |
 | marimo | The notebooks | | https://marimo.io |
 
-The exact versions of the programs are in [`pyproject.toml`](../pyproject.toml) and `uv.lock`; the model files they use are pinned in [`models.csv`](../models.csv) with their address and checksum. Eynollah and Kraken run in the same Python environment and on a laptop without a graphics card: about 20 seconds a page for the layout, one to three minutes for the reading.
+The exact versions of the programs are in [`pyproject.toml`](../pyproject.toml) and `uv.lock`; the model files they use are pinned in [`models.csv`](../models.csv) with their address and checksum. Eynollah and Kraken run in the same Python environment, with or without a graphics card.
 
 ## What is known of the tools
 
@@ -85,10 +85,10 @@ Seen on sample pages of eight printed books, from 1497 to 1916, by comparing Kra
 
 ## Reading a whole book
 
-A whole book is read on a graphics card: without one, it takes one to three and a half minutes a page, up to two days for a book.
+A whole book is read on a graphics card: without one, a page takes one to three and a half minutes, and a book up to two days.
 
 - **The packages differ there.** Here `pyproject.toml` leaves out what only a graphics card uses. A machine with one needs `onnxruntime-gpu` in place of `onnxruntime`, the NVIDIA libraries eynollah asks for, the build of `torch` for the card; and `tools/read_pages.py` must name the card to Kraken.
-- **The book is frozen on the machine that read it**, once judged: `tools/freeze.py` runs the notebook again, and would read every page anew without the files of `.work/<book>/`.
+- **The book is frozen on the machine that read it**, once judged: `tools/freeze.py` runs the notebook again, and would read every page anew without the files of `.work/<book>/`. The finished `library/<book>/` is then brought back.
 
 Proposal, not tried: Modal, or the university's server. First the five pages of a small book, to compare its text with the one made here and to measure the time and the cost.
 

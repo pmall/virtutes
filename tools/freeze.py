@@ -26,7 +26,7 @@ The images are already compressed: the zips are for having one file, not for the
 files always give the same zip.
 
 The tools refuse to change a frozen book. To correct one: unpack sources.zip in its folder
-(it gives source/ back), delete ORIGIN.txt and the two zips, and freeze it again after the correction.
+(it gives source/ back; the zip comes from the storage if it is no longer here), delete ORIGIN.txt and the two zips, and freeze it again after the correction.
 """
 import hashlib, shutil, subprocess, sys, time, zipfile
 
