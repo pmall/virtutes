@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Make the page images of a version from its source files (needs Pillow).
+"""Make the page images of a book from its source files (needs Pillow).
 
 Usage, from the workspace folder:
-    uv run tools/page_images.py <version folder> <file in source/> <first> [<last>] [--prefix p]
+    uv run tools/page_images.py <book> <file in source/> <first> [<last>] [--prefix p]
 
-Writes works/<version>/work/pages/<prefix><number>.png for each image from <first> to <last>
+Writes .work/<book>/pages/<prefix><number>.png for each image from <first> to <last>
 (p0134.png). The image is taken as the library delivered it and written without loss:
 nothing is resized, straightened or cleaned. A page already there is not made again.
 
@@ -23,7 +23,9 @@ from pathlib import Path
 
 from PIL import Image
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from places import ROOT, source_dir, work_dir
+
 Image.MAX_IMAGE_PIXELS = None  # the largest scans are over Pillow's safety limit
 
 
@@ -57,16 +59,15 @@ def image_numbers(source):
                       if (m := re.search(r"(?:^|[_/])(\d+)\.(jp2|jpg)$", n)))
 
 
-def make_pages(version, file, first, last=None, prefix="p"):
+def make_pages(book, file, first, last=None, prefix="p"):
     """Write the page images <first> to <last> of one source file; return their paths."""
-    vdir = ROOT / "works" / Path(version).name
-    out = vdir / "work" / "pages"
+    out = work_dir(book) / "pages"
     out.mkdir(parents=True, exist_ok=True)
     paths = []
     for number in range(int(first), int(last or first) + 1):
         path = out / f"{prefix}{number:04d}.png"
         if not path.exists():
-            page_image(vdir / "source" / file, number).save(path)
+            page_image(source_dir(book) / file, number).save(path)
         paths.append(path)
     return paths
 

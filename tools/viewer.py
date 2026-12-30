@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Make the viewer of a version: each page image with its blocks and lines boxed, its text beside it.
+"""Make the viewer of a book: each page image with its blocks and lines boxed, its text beside it.
 
 Usage, from the workspace folder:
-    uv run tools/viewer.py <version folder> [<title>]
+    uv run tools/viewer.py <demos/book or library/book> [<title>]
 
-Reads the version's final file (works/<version>/final/lines.jsonl, tools/final_file.py) and
-its page images (work/pages/<page>.png). Writes works/<version>/viewer/ (not in git: made
+Reads the final file of that folder (text.jsonl, tools/final_file.py) and the page images of
+the book (.work/<book>/pages/<page>.png). Writes viewer/ in that folder (not in git: made
 again by this script):
     index.html     one HTML file holding the book's lines and their text, opened by a double
                    click: no server, nothing to install, no internet
@@ -29,8 +29,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from final_file import FILE, read
+from index_page import make_index
+from places import ROOT, library_dir, stop_if_frozen, work_dir
 
-ROOT = Path(__file__).resolve().parents[1]
 WIDTH = 1600
 
 PAGE = """<!doctype html>
@@ -152,20 +153,22 @@ show(start < 0 ? 0 : start);
 """
 
 
-def make_viewer(version, title=None, lines=FILE, folder="viewer"):
-    """Write works/<version>/viewer/ from the version's final file and page images; return index.html.
-    lines and folder are relative to the version folder."""
+def make_viewer(out, title=None):
+    """Write <out>/viewer/ from <out>/text.jsonl and the page images of the book; return index.html.
+    out is demos/<book>/ or library/<book>/."""
     from PIL import Image
     Image.MAX_IMAGE_PIXELS = None
-    vdir = ROOT / "works" / Path(version).name
-    folder = vdir / folder
+    out = Path(out).resolve()
+    if out == library_dir(out):
+        stop_if_frozen(out)
+    folder = out / "viewer"
     folder.mkdir(parents=True, exist_ok=True)
     pages = {}
-    for row in read(vdir / lines):
+    for row in read(out / FILE):
         pages.setdefault(row["page"], []).append(row)
-    book = {"title": title or vdir.name, "pages": []}
+    book = {"title": title or out.name, "pages": []}
     for name, rows in pages.items():
-        im = Image.open(vdir / "work" / "pages" / f"{name}.png")
+        im = Image.open(work_dir(out) / "pages" / f"{name}.png")
         scale = WIDTH / im.width
         jpg = folder / f"{name}.jpg"
         if not jpg.exists():
@@ -177,6 +180,8 @@ def make_viewer(version, title=None, lines=FILE, folder="viewer"):
     data = json.dumps(book, ensure_ascii=False).replace("</", "<\\/")
     index = folder / "index.html"
     index.write_text(PAGE.replace("__TITLE__", html.escape(book["title"])).replace("__DATA__", data), encoding="utf-8")
+    if out.parent == ROOT / "demos":
+        make_index("demos")
     return index
 
 

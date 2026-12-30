@@ -28,7 +28,7 @@ PAGE XML and ALTO are the two usual formats for the text of a page with its plac
 - **Adjust as little as possible.** No rule fits every book, so no attempt is made to mend every fault for all books at once.
 - **Only step 3 is the same for every book**, and it holds nothing but what Kraken needs. Every fix and every naming is done in step 5, which is by definition proper to its book: it is written for that book, in that book's notebook, and no general form is sought for it.
 - **One final file, in the same format for any book.** Every book ends in this one format, and the viewer and the later steps know no other.
-- **Git holds the notebook, not what it makes.** The notebook makes everything again from the source files. Of the files produced, only the final file has its checksum recorded.
+- **Git holds the notebook, not what it makes.** The notebook makes everything again from the source files. For some pages, a demonstration, only the final file has its checksum recorded; for a finished book, every file has ([`Folder_structure.md`](Folder_structure.md#a-finished-book)).
 - **For a printed book, eynollah always finds the layout; the reading model fits the book's language and script.** The model pinned in [`models.csv`](../models.csv) is not the only possible one: another (for Greek, for instance) is first tried on a few pages and judged in the viewer before a whole book is read with it.
 - **Large initials are left alone.** Eynollah makes a large initial a block of its own, so the line beside it starts without its first letter. This is not an error to mend.
 - **The viewer is the evaluation.** A person looking at the page and the text decides whether a reading is good. A transcription written by an AI is not accurate enough to judge by.
@@ -44,7 +44,7 @@ Eynollah's file is kept untouched; the changes are made in a copy ([`tools/page_
 
 ## The final file
 
-One file per book, `final/lines.jsonl`: plain text, one row per line of text, in reading order ([`tools/final_file.py`](../tools/final_file.py) reads and writes it). A block without text (a figure, a printed rule) has one row, after the text of its page, with `line` and `text` empty. Each row is written with these fields, in this order:
+One file per book, `text.jsonl`: plain text, one row per line of text, in reading order ([`tools/final_file.py`](../tools/final_file.py) reads and writes it). A block without text (a figure, a printed rule) has one row, after the text of its page, with `line` and `text` empty. Each row is written with these fields, in this order:
 
 | Field | Content |
 |---|---|
@@ -57,6 +57,8 @@ One file per book, `final/lines.jsonl`: plain text, one row per line of text, in
 | `from` | The identifiers of the line or lines (or of the block) it comes from in the tool's file |
 
 The file holds no date, no path and no identifier of a run, so that the same content always gives the same file and the same checksum. The outline of each line and the place of each letter are not copied into it: they stay in the tool's file, found again through `from`.
+
+Beside it, `text.txt` holds the same text for reading, page by page, without the places. It is made from the final file and never read by a tool.
 
 ## The tools
 
@@ -84,6 +86,5 @@ Seen on sample pages of eight printed books, from 1497 to 1916, by comparing Kra
 ## What is not settled
 
 - Whether a notebook gives the same final file on another computer, which the checksum supposes: not tried.
-- Whether the tools' own files are kept once the final file is made: Kraken's ALTO is heavy (about 3 MB for a dense page), and it is needed again only to find the outline of a line or to give the standard file to others.
 - Orli has not been tried, and no manuscript has been read.
 - Whether Kraken reads eynollah's lines better as boxes, without the added baseline: not tried.

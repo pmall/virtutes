@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The final file of a version: read it, write it, take its checksum (standard library only).
 
-The final file is works/<version>/final/lines.jsonl: one row per line of text, in reading
+The final file is text.jsonl, in demos/<book>/ or library/<book>/ (tools/places.py): one row per line of text, in reading
 order, and one row per block without text (a figure, a printed rule), after the text of its
 page, with line and text empty and box the place of the block. Each row is a JSON object
 with the fields below, in this order
@@ -17,17 +17,22 @@ with the fields below, in this order
 It is written by the book's own step, in the book's notebook, and always the same way (same
 order of fields, same separators, UTF-8, one row per line of the file), so that the same
 content gives the same file and the same checksum. It holds no date, no path, no identifier
-of a run. Its checksum is kept in git, in works/<version>/metadata/final.md5.
+of a run.
+
+Beside it, text.txt holds the same text for reading: a line [<page>] before each page, an
+empty line between two blocks, the blocks without text left out. It is made from the rows.
 
 In a notebook:
     from final_file import alto_lines, write, read, check
     rows = [...]                       # the book's own step, starting from alto_lines(...)
-    write(VDIR / "final" / "lines.jsonl", rows)
-    check(VDIR)                        # "recorded" the first time; then "same" or "different"
+    write(OUT, rows)                   # OUT: the folder given by places.output_dir()
+    check(BOOK, PAGES)                 # "recorded" the first time; then "same" or "different"
 
-The checksum is recorded the first time the final file is made, and compared at every later
-run. The final file changes whenever the pages read or the book's own step change: delete
-metadata/final.md5 to record the new one. record() and same_as_recorded() do each half.
+The checksum of a demonstration is kept in git, in notebooks/<book>/demo.md5: recorded the
+first time, compared at every later run. It changes whenever the pages read or the book's own
+step change: delete demo.md5 to record the new one. The whole book is compared with the
+checksums taken when it was frozen (notebooks/<book>/checksums.md5, tools/freeze.py); until
+then check() answers "not frozen".
 
 alto_lines() gives the lines of an ALTO file as the tool wrote them: the starting point of a
 book's step, which decides what each block and line is called and what is fixed.
@@ -36,13 +41,18 @@ printed rules, tables), from its PAGE XML file: Kraken's file does not keep them
 
 Not a command.
 """
-import hashlib, json
+import hashlib, json, sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from places import notebook_dir, output_dir
+
 FIELDS = ["page", "block", "zone", "line", "box", "text", "from"]
-FILE = Path("final") / "lines.jsonl"
-CHECKSUM = Path("metadata") / "final.md5"
+FILE = "text.jsonl"
+PLAIN = "text.txt"
+DEMO = "demo.md5"
+CHECKSUMS = "checksums.md5"
 
 
 def alto_lines(path):
@@ -91,17 +101,35 @@ def page_blocks_without_text(path):
     return blocks
 
 
-def write(path, rows):
-    """Write the rows as the final file; return its checksum."""
+def write(folder, rows):
+    """Write the rows as the final file of a folder, and its text beside it; return the
+    checksum of the final file."""
     out = []
     for n, row in enumerate(rows, 1):
         if list(row) != FIELDS:
             raise ValueError(f"row {n}: the fields must be {FIELDS}, in this order; found {list(row)}")
         out.append(json.dumps(row, ensure_ascii=False, separators=(",", ":")))
-    path = Path(path)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes("".join(line + "\n" for line in out).encode("utf-8"))
-    return checksum(path)
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    (folder / FILE).write_bytes("".join(line + "\n" for line in out).encode("utf-8"))
+    (folder / PLAIN).write_bytes(plain(rows).encode("utf-8"))
+    return checksum(folder / FILE)
+
+
+def plain(rows):
+    """The text of the rows, for reading."""
+    out, page, block = [], None, None
+    for row in rows:
+        if not row["line"]:
+            continue
+        if row["page"] != page:
+            out += ([""] if out else []) + [f"[{row['page']}]"]
+            page, block = row["page"], None
+        if row["block"] != block:
+            out.append("")
+            block = row["block"]
+        out.append(row["text"])
+    return "".join(line + "\n" for line in out)
 
 
 def read(path):
@@ -113,23 +141,19 @@ def checksum(path):
     return hashlib.md5(Path(path).read_bytes()).hexdigest()
 
 
-def record(vdir):
-    """Keep the checksum of the version's final file in metadata/final.md5."""
-    vdir = Path(vdir)
-    (vdir / CHECKSUM).parent.mkdir(parents=True, exist_ok=True)
-    (vdir / CHECKSUM).write_text(checksum(vdir / FILE) + "\n", encoding="utf-8")
-
-
-def check(vdir):
-    """Record the checksum of the version's final file if none is recorded, else compare:
-    "recorded", "same" or "different"."""
-    if not (Path(vdir) / CHECKSUM).exists():
-        record(vdir)
+def check(book, pages=None):
+    """Compare the final file just made with its recorded checksum: "same" or "different".
+    A demonstration (pages given) not recorded yet is "recorded"; a whole book not frozen
+    yet is "not frozen"."""
+    found = checksum(output_dir(book, pages) / FILE)
+    if pages is None:
+        path = notebook_dir(book) / CHECKSUMS
+        if not path.exists():
+            return "not frozen"
+        listed = dict(reversed(line.split("  ", 1)) for line in path.read_text(encoding="utf-8").splitlines())
+        return "same" if listed.get(FILE) == found else "different"
+    path = notebook_dir(book) / DEMO
+    if not path.exists():
+        path.write_text(found + "\n", encoding="utf-8")
         return "recorded"
-    return "same" if same_as_recorded(vdir) else "different"
-
-
-def same_as_recorded(vdir):
-    """True if the version's final file has the recorded checksum."""
-    vdir = Path(vdir)
-    return (vdir / CHECKSUM).read_text(encoding="utf-8").strip() == checksum(vdir / FILE)
+    return "same" if path.read_text(encoding="utf-8").strip() == found else "different"

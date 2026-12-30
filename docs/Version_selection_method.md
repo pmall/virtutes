@@ -60,7 +60,7 @@ A reading is never judged against a figure, nor against the library's text.
 
 A check that cannot be done (site blocked, server down) is retried another way (for example with a browser) or reported as open, never assumed.
 
-**Record.** The candidates are the rows of the edition map; no table of all candidates is kept. For each work, a short document in [`selection/`](selection/) says which versions and copies were looked at, which was taken and why. The selection file, `works/Pilot_selected_versions.csv`, has one row per work and slot (a bilingual book filling two slots has two rows): the copy taken, or why the slot is empty. A search for a copy that is not finished (a library not searched or not reached) is an open check in `WIP.md`.
+**Record.** The candidates are the rows of the edition map; no table of all candidates is kept. For each work, a short document in [`selection/`](selection/) says which versions and copies were looked at, which was taken and why. The selection file, `catalogue/Pilot_selected_versions.csv`, has one row per work and slot (a bilingual book filling two slots has two rows): the copy taken, or why the slot is empty. A search for a copy that is not finished (a library not searched or not reached) is an open check in `WIP.md`.
 
 ```
 work_no,work,slot,version,language,copy,link,image_px,line_px,rights,download,folder,status,choice,note
@@ -75,7 +75,7 @@ work_no,work,slot,version,language,copy,link,image_px,line_px,rights,download,fo
 | line_px | Pixels from one line of the main text to the next |
 | rights | The rights on the text and on the images |
 | download | Size to download |
-| folder | The version's folder in `works/` |
+| folder | The name of the version's folder in `notebooks/` and `library/` |
 | status | `proposed` until the person has judged the viewer of its sample pages, then `kept` |
 | choice | Why this version and this copy, in a sentence or two (the others looked at are in the work's document); for an empty slot, why no version qualifies |
 | note | What the volumes hold, other copies known, what is still to verify |

@@ -2,7 +2,7 @@
 
 Research project of UCLy (research unit CONFLUENCE: Sciences et Humanités). From historical herbals, extract every statement "plant X, prepared this way, is good for Y", tied to its page and comparable across texts, places and centuries. The pilot covers six European works, from Theophrastus to a 17th-century French herbal.
 
-This repository holds the methods, the tables of versions, the tools, and one notebook per book that turns the scans of the book into text placed on its page images, with a viewer to check it. It does not hold the scans the libraries delivered nor what the notebooks make from them: the first are listed, with exact address and checksum, in the `metadata/sources.csv` of each version; the second is made again by the notebook ([`docs/Folder_structure.md`](docs/Folder_structure.md#what-is-in-git-and-what-is-not)).
+This repository holds the methods, the tables of versions, the tools, and one notebook per book that turns the scans of the book into text placed on its page images, with a viewer to check it. It does not hold the scans the libraries delivered nor what the notebooks make from them: the first are listed, with exact address and checksum, in the `sources.csv` of each book; the second is made again by the notebook, and the finished books form the `library/` folder, to be put on the university's server ([`docs/Folder_structure.md`](docs/Folder_structure.md#what-is-in-git-and-what-is-not)).
 
 ## Setting up
 

@@ -7,7 +7,7 @@ then PAGECOLUMN > REGION > PARAGRAPH > LINE > WORD, each word with its box in pi
 image ("left,bottom,right,top"). A leaf the library left out of its access files has no OBJECT.
 
 Usage, from the workspace folder:
-    uv run tools/djvu_xml.py <version folder> <file in source/> [<file> ...]
+    uv run tools/djvu_xml.py <book> <file in source/> [<file> ...]
 
 prints, for the whole book:
 whether it goes line by line, the pages without any text, the distance from one line of the
@@ -26,7 +26,8 @@ import statistics, sys, unicodedata
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from places import source_dir
 
 
 def _box(words):
@@ -106,8 +107,7 @@ def report(files):
 def main(argv):
     if len(argv) < 2:
         sys.exit(__doc__)
-    vdir = ROOT / "works" / Path(argv[0]).name
-    r = report([vdir / "source" / f for f in argv[1:]])
+    r = report([source_dir(argv[0]) / f for f in argv[1:]])
     inside = [e for e in r["empty_pages"] if 0.05 < e[2] < 0.95]
     print(f"pages {r['pages']}, lines {r['lines']}, lines without a box {r['lines_without_box']}")
     print(f"pages without text {len(r['empty_pages'])}, of which inside the book (not the first or last 5%) {len(inside)}: "

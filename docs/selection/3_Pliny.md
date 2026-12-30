@@ -1,6 +1,6 @@
 # Pliny the Elder, Naturalis historia: the versions taken
 
-The aim and the way of choosing: [`../Version_selection_method.md`](../Version_selection_method.md). The table of all works: [`../../works/Pilot_selected_versions.csv`](../../works/Pilot_selected_versions.csv). Only the plant books (XII to XXVII) are taken.
+The aim and the way of choosing: [`../Version_selection_method.md`](../Version_selection_method.md). The table of all works: [`../../catalogue/Pilot_selected_versions.csv`](../../catalogue/Pilot_selected_versions.csv). Only the plant books (XII to XXVII) are taken.
 
 ## Taken
 

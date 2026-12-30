@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""Download Internet Archive items into the source/ folder of a version folder (standard library only).
+"""Download Internet Archive items into the source/ folder of a book (standard library only).
 
 For each item: its record (<id>_metadata.json, unchanged) and one file, by default the
 page-image archive <id>_jp2.zip, kept exactly as delivered and checked against the md5
-published by Internet Archive. A file that passes is put in the version's list of source
-files, metadata/sources.csv.
+published by Internet Archive. A file that passes is put in the book's list of source
+files, notebooks/<book>/sources.csv.
 
 Usage, from the workspace folder:
-    uv run tools/download_ia.py <version folder> <item id> [<item id> ...] [--file NAME]
+    uv run tools/download_ia.py <book> <item id> [<item id> ...] [--file NAME]
 
     --file NAME   download this file instead of <id>_jp2.zip (e.g. a PDF when no image
                   archive exists); use {id} for the item id, e.g. --file "{id}.pdf"
@@ -20,12 +20,11 @@ Run once the user has agreed to the selection (skills/select-and-download/SKILL.
 import hashlib, json, os, sys, time, urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]  # the workspace folder
-DATA = ROOT / "works"
 UA = "Mozilla/5.0 (research-client)"
 PAUSE = 2
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sources
+from places import source_dir, stop_if_frozen
 
 
 def fetch(url, dest, tries=5):
@@ -71,7 +70,8 @@ def main(argv):
     if len(argv) < 2:
         sys.exit(__doc__)
     folder, items = argv[0], argv[1:]
-    d = DATA / folder / "source"  # library files, kept as delivered
+    stop_if_frozen(folder)
+    d = source_dir(folder)  # library files, kept as delivered
     d.mkdir(parents=True, exist_ok=True)
     for item in items:
         meta_path = d / f"{item}_metadata.json"
@@ -92,7 +92,7 @@ def main(argv):
         ok = md5(out) == files[name].get("md5")
         print(f"  {name}: md5 {'OK' if ok else 'MISMATCH'}", flush=True)
         if ok:
-            sources.add(DATA / folder, name, out.stat().st_size, files[name]["md5"],
+            sources.add(folder, name, out.stat().st_size, files[name]["md5"],
                            f"https://archive.org/download/{item}/{name}")
 
 

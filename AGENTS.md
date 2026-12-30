@@ -24,11 +24,11 @@ A new skill is a new folder in `skills/` plus its link: `ln -s ../../skills/<nam
 | How an assistant must act | This file for rules that always apply; a skill for the procedure of one task |
 | What remains to do, experiments under way, proposals and open questions | `WIP.md` |
 | What a tool does and why | The comment at the top of the script |
-| How one book is read and what is fixed in it | Its notebook, `works/<version>/notebook.py` |
-| Which version was chosen for a slot, and why | Its row of `works/Pilot_selected_versions.csv` |
+| How one book is read and what is fixed in it | Its notebook, `notebooks/<book>/notebook.py` |
+| Which version was chosen for a slot, and why | Its row of `catalogue/Pilot_selected_versions.csv` |
 | Which versions and copies of a work were looked at, and why each was not taken | The work's document, `docs/selection/<work>.md` |
-| Which source files a version works from: size, checksum, address | Its `metadata/sources.csv`, written by the download tools |
-| What a version's notebook must produce: the checksum of the final file | Its `metadata/final.md5`, written by `tools/final_file.py` only |
+| Which source files a book works from: size, checksum, address | Its `notebooks/<book>/sources.csv`, written by the download tools |
+| What a book's notebook must produce | Its `demo.md5` (some pages) and `checksums.md5` (the frozen book), written by the tools only |
 | What was done and when | The git commit message |
 
 Never state the same thing in two places: link to it. Do not write dates, progress or history in `docs/` or `skills/`. Nothing goes into `docs/` without the user's go-ahead: experiments under way, proposals and open questions stay in `WIP.md` until the user agrees to a conclusion. If an agreed change alters a definition, change the document in the same commit.
@@ -37,11 +37,11 @@ Never state the same thing in two places: link to it. Do not write dates, progre
 
 - **Never install anything without asking.** Python and its packages go through `uv` only (`README.md`, "Setting up"); run scripts with `uv run`.
 - **`source/` is read-only.** Never modify, rename, unpack in place or delete what a library delivered.
-- **What a notebook makes is never edited by hand** (`work/`, `final/`, `viewer/`): change the notebook and run it again.
-- **Only the adapting step is the same for every book** (`tools/page_for_kraken.py`), and it holds nothing but what Kraken needs. Every fix proper to a book goes in that book's notebook; do not look for a rule that fits all books.
-- **The viewer is the evaluation.** A reading is good when the user, looking at the viewer, says so. Do not judge a reading against a transcription written by an AI.
+- **What a notebook makes is never edited by hand** (`.work/`, `demos/`, `library/`): change the notebook and run it again.
+- **A frozen book does not change** (`library/<book>/ORIGIN.txt` exists). Freezing one, or unfreezing it to correct it, is the user's decision.
+- **Every fix proper to a book goes in its notebook, and only the user judges a reading, in the viewer**: `docs/Scan_to_viewer_flow.md`, "The rules".
 - **Looking at page images is costly.** Before any step that looks at images, say how many it will take and wait for the go-ahead; one book at a time.
-- `works/Pilot_works_all_versions.csv` is not modified.
+- `catalogue/Pilot_works_all_versions.csv` is not modified.
 - Run the tools from the workspace folder with paths relative to it, so that the files they write hold no path of the computer.
 - Commit on the current branch; do not create branches.
 - Commit message: a short title line, a blank line, then the body. One line per paragraph or list item, however long: never cut a line by hand.

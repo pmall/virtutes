@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""The source files of a version: its list, and the one way to get them (standard library only).
+"""The source files of a book: its list, and the one way to get them (standard library only).
 
-Each version folder has metadata/sources.csv, kept in git: one row per file of source/
-that the version works from, with its size, its checksum (md5) and the address it can be
+Each book has notebooks/<book>/sources.csv, kept in git: one row per file of
+library/<book>/source/ that the book works from, with its size, its checksum (md5) and the address it can be
 fetched from. Columns: file, bytes, md5, address. The libraries' own records (*.json), which the
 download tools fetch again, and the page lists (*_pages.csv), which are in git themselves,
 are not listed.
@@ -16,9 +16,8 @@ else. The file must be in the list, be present in source/, and have the listed c
 Otherwise the notebook stops and gives the address of the file.
 
 In a notebook:
-    sys.path.insert(0, str(ROOT / "tools"))          # ROOT: the workspace folder
     from sources import require
-    (scans,) = require(VDIR, ["bsb10300968_jpg.zip"])   # VDIR: the version folder
+    (scans,) = require(BOOK, ["bsb10300968_jpg.zip"])   # BOOK: the name of the book's folder
     scans.path   the file          scans.name   its name          scans.md5   its checksum
 
 Not a command.
@@ -27,8 +26,11 @@ import csv, hashlib, sys
 from collections import namedtuple
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from places import name as book_name, notebook_dir, source_dir
+
 COLUMNS = ["file", "bytes", "md5", "address"]
-LIST = "metadata/sources.csv"
+LIST = "sources.csv"
 
 Source = namedtuple("Source", "name path md5")
 
@@ -41,20 +43,20 @@ def md5(path):
     return h.hexdigest()
 
 
-def listed(vdir):
-    """The rows of a version's sources list, by file name (empty if there is no list)."""
-    path = Path(vdir) / LIST
+def listed(book):
+    """The rows of a book's sources list, by file name (empty if there is no list)."""
+    path = notebook_dir(book) / LIST
     if not path.exists():
         return {}
     with open(path, newline="", encoding="utf-8") as f:
         return {row["file"]: row for row in csv.DictReader(f)}
 
 
-def add(vdir, name, size, md5sum, address):
-    """Put one verified file in a version's sources list, replacing its row if it has one."""
-    rows = listed(vdir)
+def add(book, name, size, md5sum, address):
+    """Put one verified file in a book's sources list, replacing its row if it has one."""
+    rows = listed(book)
     rows[name] = {"file": name, "bytes": size, "md5": md5sum, "address": address}
-    path = Path(vdir) / LIST
+    path = notebook_dir(book) / LIST
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=COLUMNS, lineterminator="\n")
@@ -62,13 +64,13 @@ def add(vdir, name, size, md5sum, address):
         w.writerows(rows.values())
 
 
-def problem(vdir, name, rows):
+def problem(book, name, rows):
     """Why this file cannot be used, or None if it is exactly the listed one."""
     if name not in rows:
-        return f"{name}: not in {LIST} of {vdir.name}"
-    path = vdir / "source" / name
+        return f"{name}: not in notebooks/{book_name(book)}/{LIST}"
+    path = source_dir(book) / name
     if not path.is_file():
-        return (f"{name}: missing from works/{vdir.name}/source/ "
+        return (f"{name}: missing from library/{book_name(book)}/source/ "
                 f"(address: {rows[name]['address']})")
     found = md5(path)
     if found != rows[name]["md5"]:
@@ -77,13 +79,12 @@ def problem(vdir, name, rows):
     return None
 
 
-def require(vdir, names):
+def require(book, names):
     """Return one Source per name, in order; stop the script if any is not the listed file."""
-    vdir = Path(vdir)
-    rows = listed(vdir)
-    problems = [p for p in (problem(vdir, name, rows) for name in names) if p]
+    rows = listed(book)
+    problems = [p for p in (problem(book, name, rows) for name in names) if p]
     if problems:
         sys.exit("\n".join(["source files not as listed:"] + [f"  {p}" for p in problems]))
-    return [Source(name, vdir / "source" / name, rows[name]["md5"]) for name in names]
+    return [Source(name, source_dir(book) / name, rows[name]["md5"]) for name in names]
 
 

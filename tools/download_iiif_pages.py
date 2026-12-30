@@ -3,17 +3,17 @@
 
 For one volume: the library's page list (<id>_manifest.json, unchanged), every page image
 at full size (or a range of pages), packed without recompression into <id>_jpg.zip with
-the images at the top level, and <id>_pages.csv (one row per image: position, the library's
-page label, source URL, size, md5). Every image in the zip is checked against its md5.
+the images at the top level, and notebooks/<book>/<id>_pages.csv, kept in git (one row per
+image: position, the library's page label, source URL, size, md5). Every image in the zip is checked against its md5.
 The packing is fixed (same stored time and attributes for every image, no compression), so
 the same page images always give the same archive, with the same checksum: a researcher who
-runs this tool obtains the archive listed in metadata/sources.csv, provided the library
+runs this tool obtains the archive listed in sources.csv, provided the library
 still serves the same images.
-The zip is put in the version's list of source files, metadata/sources.csv. A zip already
+The zip is put in the book's list of source files, notebooks/<book>/sources.csv. A zip already
 listed there and matching its checksum is not downloaded again.
 
 Usage, from the workspace folder:
-    uv run tools/download_iiif_pages.py <version folder> <identifier> <manifest URL> [--first N] [--last M] [--ocr]
+    uv run tools/download_iiif_pages.py <book> <identifier> <manifest URL> [--first N] [--last M] [--ocr]
 
     --first/--last   positions in the library's page list (1 = first image), inclusive
     --ocr            download instead the library's OCR of each page (hOCR, given in the page list),
@@ -29,13 +29,12 @@ Run once the user has agreed to the selection (skills/select-and-download/SKILL.
 import csv, hashlib, json, os, shutil, sys, time, urllib.request, zipfile
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]  # the workspace folder
-DATA = ROOT / "works"
 UA = "Mozilla/5.0 (research-client)"
 PAUSE = 1
 PACK_TIME = (2026, 11, 12, 16, 50, 14)  # stored for every image, so that packing is repeatable
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import sources
+from places import notebook_dir, source_dir, stop_if_frozen
 
 
 def get(url, dest=None, tries=5):
@@ -105,11 +104,12 @@ def main(argv):
     if len(argv) != 3:
         sys.exit(__doc__)
     folder, ident, manifest_url = argv
-    vdir = DATA / folder / "source"  # library files, kept as delivered
+    vdir = source_dir(folder)  # library files, kept as delivered
     packed = f"{ident}_{'hocr' if ocr else 'jpg'}.zip"
-    if sources.problem(DATA / folder, packed, sources.listed(DATA / folder)) is None:
+    if sources.problem(folder, packed, sources.listed(folder)) is None:
         print(f"{folder}: {packed} already downloaded and verified", flush=True)
         return
+    stop_if_frozen(folder)
     work = vdir / f"{ident}.parts"
     work.mkdir(parents=True, exist_ok=True)
     mpath = vdir / f"{ident}_manifest.json"
@@ -138,7 +138,8 @@ def main(argv):
         rows.append([n, label, url, len(data), hashlib.md5(data).hexdigest()])
         if (n - a + 1) % 50 == 0:
             print(f"  {n - a + 1}/{b - a + 1}", flush=True)
-    with open(vdir / f"{ident}{'_hocr' if ocr else ''}_pages.csv", "w", newline="", encoding="utf-8") as f:
+    notebook_dir(folder).mkdir(parents=True, exist_ok=True)
+    with open(notebook_dir(folder) / f"{ident}{'_hocr' if ocr else ''}_pages.csv", "w", newline="", encoding="utf-8") as f:
         w = csv.writer(f)
         w.writerow(["position", "label", "source_url", "bytes", "md5"])
         w.writerows(rows)
@@ -157,7 +158,7 @@ def main(argv):
             assert hashlib.md5(z.read(name)).hexdigest() == want[name], name
     shutil.rmtree(work)
     h = hashlib.md5(zpath.read_bytes()).hexdigest()
-    sources.add(DATA / folder, zpath.name, zpath.stat().st_size, h, manifest_url)
+    sources.add(folder, zpath.name, zpath.stat().st_size, h, manifest_url)
     print(f"  {zpath.name}: {len(rows_in)} files, {zpath.stat().st_size / 1e6:.0f} MB, all verified", flush=True)
 
 

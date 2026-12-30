@@ -11,18 +11,18 @@ def _():
 
     import marimo as mo
 
-    VDIR = Path(__file__).resolve().parent          # the version folder
-    ROOT = VDIR.parents[1]                          # the workspace folder
+    BOOK = Path(__file__).resolve().parent.name     # the name of the book's folder
+    ROOT = Path(__file__).resolve().parents[2]      # the workspace folder
     sys.path.insert(0, str(ROOT / "tools"))
-    return ROOT, VDIR, mo
+    return BOOK, ROOT, mo
 
 
 @app.cell
 def _(mo):
     mo.md(r"""
-    # Dioscorides, French: Mathée 1553
+    # Mattioli, Discorsi, Italian: Venice 1573
 
-    1553 Lyon, Balthazar Arnoullet, tr. Martin Mathée. Copy: University of Toronto (Fisher), Internet Archive (https://archive.org/details/lessixlivresdepe00dios).
+    1573 Venice, heirs of Vincenzo Valgrisi, P. A. Mattioli. Copy: BIU Santé, Internet Archive (https://archive.org/details/BIUSante_pharma_res005228).
 
     This notebook does every step of `docs/Scan_to_viewer_flow.md`: it checks the source files,
     makes the page images, finds the layout with eynollah, reads the lines with Kraken, names
@@ -33,74 +33,77 @@ def _(mo):
 
     For now it reads five pages (`PAGES`), taken by their position in the book, not looked at.
     With `PAGES = None` it reads the whole book. A page already read is not read again.
+    Some pages are a demonstration and go to `demos/`; the whole book goes to `library/`.
     """)
     return
 
 
 @app.cell
 def _():
-    TITLE = "Dioscorides, French: Mathée 1553"
+    TITLE = "Mattioli, Discorsi, Italian: Venice 1573"
     # The source files, in the order of the book, each with the prefix of its page names.
     SOURCES = {
-        "p": "lessixlivresdepe00dios_jp2.zip",
+        "p": "BIUSante_pharma_res005228_jp2.zip",
     }
     # The pages read (prefix + number of the image in its file); None for the whole book.
-    PAGES = ["p0090", "p0155", "p0220", "p0290", "p0355"]
+    PAGES = ["p0235", "p0420", "p0590", "p0760", "p0940"]
     READING_MODEL = "PP-OCRv6 (medium)"   # a name of models.csv
     return PAGES, READING_MODEL, SOURCES, TITLE
 
 
 @app.cell
-def _(SOURCES, VDIR):
-    # Step 1. The source files: each must be in metadata/sources.csv, be in source/ and have
-    # the checksum listed there. Otherwise the notebook stops and gives the file's address.
+def _(BOOK, PAGES, SOURCES):
+    # Step 1. The source files: each must be in sources.csv, be in library/<book>/source/ and
+    # have the checksum listed there. Otherwise the notebook stops and gives the file's address.
+    from places import output_dir
     from sources import require
 
-    sources = dict(zip(SOURCES, require(VDIR, list(SOURCES.values()))))
-    return (sources,)
+    OUT = output_dir(BOOK, PAGES)   # demos/<book>/ or library/<book>/
+    sources = dict(zip(SOURCES, require(BOOK, list(SOURCES.values()))))
+    return OUT, sources
 
 
 @app.cell
-def _(PAGES, VDIR, sources):
-    # The page images, as the library delivered them (work/pages/).
+def _(BOOK, PAGES, sources):
+    # The page images, as the library delivered them (.work/<book>/pages/).
     from page_images import image_numbers, make_pages
 
     pages = []
     for _prefix, _source in sources.items():
         for _number in image_numbers(_source.path):
             if PAGES is None or f"{_prefix}{_number:04d}" in PAGES:
-                make_pages(VDIR.name, _source.name, _number, prefix=_prefix)
+                make_pages(BOOK, _source.name, _number, prefix=_prefix)
                 pages.append(f"{_prefix}{_number:04d}")
     assert PAGES is None or sorted(pages) == sorted(PAGES), "a page of PAGES is not in the source files"
     return (pages,)
 
 
 @app.cell
-def _(VDIR, pages):
+def _(BOOK, pages):
     # Step 2. Layout: eynollah finds the blocks of each page, their kind, their lines and the
-    # reading order (work/eynollah/).
+    # reading order (.work/<book>/eynollah/).
     from read_pages import layout, reading
 
-    layouts = layout(VDIR, pages)
+    layouts = layout(BOOK, pages)
     return layouts, reading
 
 
 @app.cell
-def _(READING_MODEL, VDIR, layouts, reading):
-    # Steps 3 and 4. Each layout is adapted for Kraken (work/kraken_in/), then Kraken reads
-    # its lines (work/kraken/).
-    readings = reading(VDIR, [_f.stem for _f in layouts], READING_MODEL)
+def _(BOOK, READING_MODEL, layouts, reading):
+    # Steps 3 and 4. Each layout is adapted for Kraken (kraken_in/), then Kraken reads
+    # its lines (kraken/).
+    readings = reading(BOOK, [_f.stem for _f in layouts], READING_MODEL)
     return (readings,)
 
 
 @app.cell
-def _(VDIR, layouts, readings):
+def _(BOOK, OUT, PAGES, layouts, readings):
     # Step 5. The book's own step: from Kraken's files to the final file. For now only the
     # names: eynollah's kinds of block, named with SegmOnto. Eynollah calls "heading" both a
     # running head and a chapter heading, and "paragraph" a page number or a footnote.
     # The blocks without text (figures, printed rules) are taken from eynollah's own file and
     # put after the text of their page: eynollah gives them no place in the reading order.
-    from final_file import FILE, alto_lines, check, page_blocks_without_text, write
+    from final_file import alto_lines, check, page_blocks_without_text, write
 
     NAMES = {   # eynollah's kind: (SegmOnto zone, SegmOnto line)
         "paragraph": ("MainZone", "DefaultLine"),
@@ -123,23 +126,24 @@ def _(VDIR, layouts, readings):
         for _n, _b in enumerate(page_blocks_without_text(_layout), len(_blocks) + 1):
             rows.append({"page": _file.stem, "block": _n, "zone": WITHOUT_TEXT.get(_b["kind"], "CustomZone"),
                          "line": "", "box": _b["box"], "text": "", "from": [_b["id"]]})
-    checksum = write(VDIR / FILE, rows)
-    # The checksum of the final file: recorded in metadata/final.md5 the first time, compared
-    # afterwards. After a change of PAGES or of this step, delete that file to record anew.
-    recorded = check(VDIR)
+    checksum = write(OUT, rows)
+    # The checksum of a demonstration: recorded in demo.md5 the first time, compared afterwards.
+    # After a change of PAGES or of this step, delete that file to record anew. The whole book
+    # is compared with checksums.md5, written when it is frozen (tools/freeze.py).
+    recorded = check(BOOK, PAGES)
     return checksum, recorded, rows
 
 
 @app.cell
-def _(ROOT, TITLE, VDIR, checksum, mo, recorded, rows):
+def _(BOOK, OUT, ROOT, TITLE, checksum, mo, recorded, rows):
     # Step 6. The viewer.
     from viewer import make_viewer
 
-    _index = make_viewer(VDIR, TITLE)
+    _index = make_viewer(OUT, TITLE)
     _pages = len({_r["page"] for _r in rows})
-    _state = {"recorded": "now recorded in `metadata/final.md5`", "same": "the same as recorded",
-              "different": "**not the one recorded** in `metadata/final.md5`"}[recorded]
-    print(f"{VDIR.name}: {_pages} pages, {len(rows)} lines, final file {checksum} ({recorded})")
+    _state = {"recorded": "now recorded in `demo.md5`", "same": "the same as recorded",
+              "different": "**not the one recorded**", "not frozen": "not frozen yet"}[recorded]
+    print(f"{BOOK}: {_pages} pages, {len(rows)} lines, final file {checksum} ({recorded})")
     mo.md(f"{_pages} pages, {len(rows)} lines. Final file: md5 `{checksum}`, {_state}. Viewer: `{_index.relative_to(ROOT)}`")
     return
 
