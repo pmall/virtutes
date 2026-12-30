@@ -89,7 +89,7 @@ Proposals, read only in part by the team; not decisions.
 - What place and date mean on the map.
 - How much validation time the specialists have.
 - The database that will hold the text of the finished books, from their `text.jsonl`.
-- The storage at the university for `library/`: a folder that a few people can reach, about 1.6 GB a book (projected from the demonstrations), mostly the scans. To ask for. If the books are ever to be public, the terms of reuse of the scans are to be looked up (only their holders are recorded).
+- The storage at the university for `library/`: a folder that a few people can reach, about 1.6 GB a book (projected from the demonstrations), mostly the scans. To ask for. Once its address is known, two commands are to be written: one that stores a finished book there, one that brings a book back, checks it against its `checksums.md5` in git and unpacks it, so that git and the storage together are enough to work from any computer. If the books are ever to be public, the terms of reuse of the scans are to be looked up (only their holders are recorded).
 - The chapters on animals and minerals, in Dioscorides and Mattioli: to set apart from the plants.
 - The death dates of editors and translators, on which the copyright rests, are from memory: not checked.
 
