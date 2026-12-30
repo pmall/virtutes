@@ -60,7 +60,7 @@ A reading is never judged against a figure, nor against the library's text.
 
 A check that cannot be done (site blocked, server down) is retried another way (for example with a browser) or reported as open, never assumed.
 
-**Record.** The candidates are the rows of the edition map; no table of all candidates is kept. For each work, a short document in [`selection/`](selection/) says which versions and copies were looked at, which was taken and why. The selection file, `catalogue/Pilot_selected_versions.csv`, has one row per work and slot (a bilingual book filling two slots has two rows): the copy taken, or why the slot is empty. A search for a copy that is not finished (a library not searched or not reached) is an open check in `WIP.md`.
+**Record.** The candidates are the rows of the edition map; no table of all candidates is kept. For each work, a short document in [`selection/`](selection/) says which versions and copies were looked at, which was taken and why. The selection file, `catalogue/Pilot_selected_versions.csv`, has one row per work and slot (a bilingual book filling two slots has two rows): the copy taken, or why the slot is empty. A search for a copy that is not finished (a library not searched or not reached) is written in the work's document.
 
 ```
 work_no,work,slot,version,language,copy,link,image_px,line_px,rights,download,folder,status,choice,note

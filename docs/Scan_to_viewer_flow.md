@@ -83,8 +83,21 @@ Seen on sample pages of eight printed books, from 1497 to 1916, by comparing Kra
 - **Eynollah does not tell everything apart.** It has one kind, "heading", for running heads and chapter headings, and no kind for page numbers or footnotes, which come out as ordinary paragraphs; the rule printed above the footnotes is found as a separator. Pieces of a woodcut are sometimes read as text.
 - **Both tools give the same result at every run on the same computer**: eynollah the same layout (checked on one page), Kraken the same reading (checked on two). Only the dates and the identifiers of the run change in their files: Kraken's ALTO holds a random identifier of the run, eynollah's PAGE XML the time it was made. Given paths relative to the workspace folder, the files hold no path of the computer.
 
+## Reading a whole book
+
+A whole book is read on a graphics card: without one, it takes one to three and a half minutes a page, up to two days for a book.
+
+- **The packages differ there.** Here `pyproject.toml` leaves out what only a graphics card uses. A machine with one needs `onnxruntime-gpu` in place of `onnxruntime`, the NVIDIA libraries eynollah asks for, the build of `torch` for the card; and `tools/read_pages.py` must name the card to Kraken.
+- **The book is frozen on the machine that read it**, once judged: `tools/freeze.py` runs the notebook again, and would read every page anew without the files of `.work/<book>/`.
+
+Proposal, not tried: Modal, or the university's server. First the five pages of a small book, to compare its text with the one made here and to measure the time and the cost.
+
 ## What is not settled
 
+- Which reading model is best for each language and type. The pinned one has not been judged on Greek (Hort, Wellmann), on the Latin of 1582, on Old French, or on the French and Italian of the 16th and 17th centuries. For Greek, a specialised model is to be compared on the same pages.
+- The names of blocks and lines are a default, the same in every notebook. A printed rule is called `CustomZone:separator`, for want of a SegmOnto name. Figures and rules come after the text of their page: their place in the reading order is the book's own step.
+- Wished for by the project lead: the final file as ALTO with the SegmOnto names, one file per page; each figure cut out and shown on the text side of the viewer.
+- `tools/freeze.py` has been tried on a made-up book of two pages only.
 - Whether a notebook gives the same final file on another computer, which the checksum supposes: not tried.
-- Orli has not been tried, and no manuscript has been read.
+- Orli (DOI 10.5281/zenodo.20558179, Apache 2.0) has not been tried, and no manuscript has been read.
 - Whether Kraken reads eynollah's lines better as boxes, without the added baseline: not tried.

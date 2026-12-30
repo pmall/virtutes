@@ -88,6 +88,10 @@ Proposals, read only in part by the team; not decisions.
 - Reference lists for species and for virtues (see the Staub 2015 summary for the virtues).
 - What place and date mean on the map.
 - How much validation time the specialists have.
+- The database that will hold the text of the finished books, from their `text.jsonl`.
+- The university's server for `library/`: its space (about 2 GB a book), and whether it shows the viewers or only keeps the files. Probably internal; if it becomes public, the terms of reuse of the scans are to be looked up (only their holders are recorded).
+- The chapters on animals and minerals, in Dioscorides and Mattioli: to set apart from the plants.
+- The death dates of editors and translators, on which the copyright rests, are from memory: not checked.
 
 ## Terms
 

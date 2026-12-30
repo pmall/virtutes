@@ -6,9 +6,22 @@ What the project is: `README.md`, then the documents it lists. This file says ho
 
 Projects die when their context piles up: notes on notes, the same fact in three files, history mixed with rules. Here every piece of information has one place, and what is no longer needed is deleted, not kept "just in case".
 
-## WIP.md
+## The project in short
 
-`WIP.md` is the list of what remains to do, in order; the first item is what to do next. Read it first. Every commit leaves it true: remove what is done, add what was discovered.
+From old herbals, extract every statement "plant X, prepared this way, is good for Y", tied to its page. The user chooses the books and judges the readings; the assistant does the rest.
+
+A book goes through: its editions are mapped (skill `map-editions`), one is chosen and its scans downloaded (skill `select-and-download`), its notebook reads a few pages into `demos/`, the user judges them in the viewer, the notebook is corrected, the whole book is read on a graphics card into `library/`, the user has it frozen. What comes after the text (plant entries, uses) is not defined yet.
+
+`tools/` and `notebooks/<book>/` are the code; `library/` and `demos/` are what it makes, outside git (`docs/Folder_structure.md`).
+
+## Where things stand
+
+No file tells the progress: such a file is always out of date. Look instead:
+
+- which books are chosen, and judged or not: `status` in `catalogue/Pilot_selected_versions.csv` (`proposed`, then `kept`);
+- which have a demonstration: `demos/`; which are finished: `library/<book>/ORIGIN.txt`;
+- what was done last: `git log`;
+- what is not settled: "What is not settled" in `docs/Scan_to_viewer_flow.md`, "Undecided" in `docs/Project_context.md`, "Checked and not checked" in `docs/selection/`.
 
 ## Skills (one per task)
 
@@ -22,7 +35,7 @@ A new skill is a new folder in `skills/` plus its link: `ln -s ../../skills/<nam
 |---|---|
 | Conclusions the user agreed to add: what the project is, a definition, a method | `docs/` (one topic, one file) |
 | How an assistant must act | This file for rules that always apply; a skill for the procedure of one task |
-| What remains to do, experiments under way, proposals and open questions | `WIP.md` |
+| Open questions and proposals | The "not settled" or "undecided" section of the document they concern, marked as such; removed once settled |
 | What a tool does and why | The comment at the top of the script |
 | How one book is read and what is fixed in it | Its notebook, `notebooks/<book>/notebook.py` |
 | Which version was chosen for a slot, and why | Its row of `catalogue/Pilot_selected_versions.csv` |
@@ -31,7 +44,7 @@ A new skill is a new folder in `skills/` plus its link: `ln -s ../../skills/<nam
 | What a book's notebook must produce | Its `demo.md5` (some pages) and `checksums.md5` (the frozen book), written by the tools only |
 | What was done and when | The git commit message |
 
-Never state the same thing in two places: link to it. Do not write dates, progress or history in `docs/` or `skills/`. Nothing goes into `docs/` without the user's go-ahead: experiments under way, proposals and open questions stay in `WIP.md` until the user agrees to a conclusion. If an agreed change alters a definition, change the document in the same commit.
+Never state the same thing in two places: link to it. Do not write dates, progress or history in `docs/` or `skills/`. No conclusion goes into `docs/` without the user's go-ahead. No to-do list, no progress notes. If an agreed change alters a definition, change the document in the same commit.
 
 ## Rules
 

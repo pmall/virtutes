@@ -10,7 +10,6 @@ One self-contained folder for all books. It is a git repository. Every path in t
     docs/                            the project explained: its aim, its methods, its structure
     AGENTS.md, skills/               how AI assistants must work here: the rules, and one skill per task
     .claude/skills/                  links to skills/, so that Claude finds the skills
-    WIP.md                           what remains to do, in order
     tools/                           scripts shared by all books; the notebooks call them
     pyproject.toml, uv.lock          the Python version and packages, exact versions
     models.csv                       the model files the tools use: address, size, checksum

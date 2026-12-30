@@ -18,6 +18,8 @@ This fetches the right Python if the computer does not have it and installs the 
 uv run tools/models.py
 ```
 
+A book's notebook runs with `uv run notebooks/<book>/notebook.py`, or opens in a browser with `uv run python -m marimo edit notebooks/<book>/notebook.py`.
+
 ## The documents
 
 | To learn about | Read |
@@ -32,10 +34,9 @@ uv run tools/models.py
 | Identifying the plants of historical texts (Lardos et al. 2024) | [`docs/Lardos_2024_plant_identification_summary.md`](docs/Lardos_2024_plant_identification_summary.md) |
 | The articles relied on | [`references/README.md`](references/README.md) |
 
-## Three kinds of files, each with one job
+## Two kinds of documents, each with one job
 
 - **Documentation** (`README.md`, [`docs/`](docs/)): what the project is and how it is defined. No dates, no progress.
 - **Instructions** ([`AGENTS.md`](AGENTS.md), [`skills/`](skills/)): how AI assistants must work here.
-- **Work in progress** ([`WIP.md`](WIP.md)): what remains to do, in order.
 
 History is in git. Each tool is described in its own opening comment, each book's reading in its notebook.
