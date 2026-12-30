@@ -44,7 +44,8 @@ read and judged good in its viewer:
 4. Copy library/<book>/ to the storage, with this file if it has changed.
 5. Check the copy, as above. If the storage cannot run the command, copy the folder back
    from it to an empty place and check that.
-6. Delete the folder from the working computer only after that, and only if the books are
-   kept in two places.
+6. Only after that, and only if the zips are kept in two places, delete sources.zip and
+   viewer.zip from the working computer. The four small files stay there: the text for the
+   database, and ORIGIN.txt, which marks the book as finished.
 
 To correct a finished book: the opening comment of tools/freeze.py.
