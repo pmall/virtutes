@@ -11,15 +11,22 @@ dependencies = [
     "kraken==7.1.1",     # reads the lines (step 4); finds the lines of a manuscript
     "torch",             # needed by kraken; taken from the CPU-only index below
     "torchvision",       # needed by kraken; taken from the CPU-only index below
+    "onnxruntime==1.32.0",  # runs eynollah's models; the build without NVIDIA support, see below
     "marimo==0.26.0",    # the notebooks, one per book
 ]
 
 [tool.uv]
 package = false
+# eynollah requires NVIDIA libraries (8 GB) but runs without a card: they are left out here, and
+# "onnxruntime" above takes the place of "onnxruntime-gpu". On a GPU server, remove these lines
+# and the "onnxruntime" line (the two builds must not be installed together).
+override-dependencies = [
+    "onnxruntime-gpu ; sys_platform == 'never'",
+    "tensorrt-cu12 ; sys_platform == 'never'",
+]
 
 # PyTorch without NVIDIA GPU support: the default build adds several GB of GPU libraries
 # that a computer without an NVIDIA card cannot use. A GPU server needs this changed.
-# (eynollah lists NVIDIA libraries among its own requirements; it runs without a card.)
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }
 torchvision = { index = "pytorch-cpu" }
