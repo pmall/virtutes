@@ -10,7 +10,7 @@ Projects die when their context piles up: notes on notes, the same fact in three
 
 From old herbals, extract every statement "plant X, prepared this way, is good for Y", tied to its page. The user chooses the books and judges the readings; the assistant does the rest.
 
-A book goes through: its editions are mapped (skill `map-editions`), one is chosen and its scans downloaded (skill `select-and-download`), its notebook reads a few pages into `demos/`, the user judges them in the viewer, the notebook is corrected, the whole book is read on a graphics card into `library/`, the user has it frozen. What comes after the text (plant entries, uses) is not defined yet.
+A book goes through: its editions are mapped (skill `map-editions`), one is chosen and its scans downloaded (skill `select-and-download`), its notebook reads a few pages into `demos/`, the user judges them in the viewer, the notebook is corrected, the whole book is read on a graphics card into `library/`, the user has it frozen and stored (`library/README.txt`). What comes after the text (plant entries, uses) is not defined yet.
 
 `tools/` and `notebooks/<book>/` are the code; `library/` and `demos/` are what it makes, outside git (`docs/Folder_structure.md`).
 
@@ -42,6 +42,7 @@ A new skill is a new folder in `skills/` plus its link: `ln -s ../../skills/<nam
 | Which versions and copies of a work were looked at, and why each was not taken | The work's document, `docs/selection/<work>.md` |
 | Which source files a book works from: size, checksum, address | Its `notebooks/<book>/sources.csv`, written by the download tools |
 | What a book's notebook must produce | Its `demo.md5` (some pages) and `checksums.md5` (the frozen book), written by the tools only |
+| What a finished book holds, how it is read, checked and stored | `library/README.txt` |
 | What was done and when | The git commit message |
 
 Never state the same thing in two places: link to it. Do not write dates, progress or history in `docs/` or `skills/`. No conclusion goes into `docs/` without the user's go-ahead. No to-do list, no progress notes. If an agreed change alters a definition, change the document in the same commit.

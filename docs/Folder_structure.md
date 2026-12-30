@@ -38,12 +38,7 @@ library/<book>/          while the book is worked on
     viewer/                  index.html and the reduced page images
     text.jsonl               the final file: one row per line of text or block without text
     text.txt                 the same text, for reading
-library/<book>/          once the book is frozen
-    sources.zip              source/, packed
-    viewer.zip               viewer/, packed
-    text.jsonl, text.txt
-    checksums.md5            the same list as in notebooks/<book>/
-    ORIGIN.txt               the repository and the commit the book was made with
+library/<book>/          once the book is frozen: the six files of library/README.txt
 demos/
     index.html               the page that lists the demonstrations
     <book>/                  viewer/, text.jsonl and text.txt, for a few pages
@@ -57,9 +52,7 @@ A page is named after its image in the source: `p0134` is image 134 of the book'
 
 ## A finished book
 
-When a whole book is judged good, [`tools/freeze.py`](../tools/freeze.py) makes it final: it packs the scans and the viewer, writes the checksum of every file, and `ORIGIN.txt`, which names the exact version of the notebook and tools. From then on the tools refuse to change the folder.
-
-These six files are complete by themselves. They are made for plain storage that a few people can reach: nothing is shown online. To read a book, download `viewer.zip`, unpack it and open `index.html` in the folder it gives; nothing to install, no internet. To check a copy: `md5sum -c checksums.md5`.
+When a whole book is judged good, [`tools/freeze.py`](../tools/freeze.py) makes it final: six files that never change again, made for plain storage that a few people can reach. What they are, how a book is read, checked and added: [`library/README.txt`](../library/README.txt), which goes to the storage with the books.
 
 The list of checksums is in two places on purpose: in git, as the record of what was produced; with the book, so that whoever holds a copy can check it.
 
@@ -67,7 +60,7 @@ The list of checksums is in two places on purpose: in git, as the record of what
 
 **In git:** the documents, the tools, the tables of `catalogue/`, and all of `notebooks/`, with, for a book downloaded page by page, the list of its pages with their addresses and checksums (`<id>_pages.csv`).
 
-**Not in git:** `library/`, `demos/`, `.work/`, the model files and the article PDFs. The scans are fetched again from the addresses of `sources.csv` and checked against its checksums; the rest is made again by the notebook.
+**Not in git:** `library/` (but its `README.txt`), `demos/`, `.work/`, the model files and the article PDFs. The scans are fetched again from the addresses of `sources.csv` and checked against its checksums; the rest is made again by the notebook.
 
 ## The list of source files
 

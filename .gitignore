@@ -1,6 +1,7 @@
 # What the notebooks work from and make (docs/Folder_structure.md): the scans and the finished
 # books, the demonstrations, and the files made on the way
-/library/
+/library/*
+!/library/README.txt
 /demos/
 /.work/
 
