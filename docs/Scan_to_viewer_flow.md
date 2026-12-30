@@ -18,7 +18,7 @@ One notebook per book does everything in order (a marimo notebook: a notebook ke
 | 4 | **Reading.** Kraken reads each line | One ALTO file per page |
 | 5 | **The book's own step.** From Kraken's ALTO to the final file: the fixes proper to this book, and the kinds of block and line named with SegmOnto | The final file |
 | 6 | **Viewer**, made from the final file and the page images | A web page opened in a browser |
-| 7 | **The end**, once a person has judged the whole book good: everything is packed with its checksums | A version of the book in `library/` ([`library/README.txt`](../library/README.txt)) |
+| 7 | **The end**, once a person has judged the whole book good: everything is packed with its checksums | The finished book, in `library/` ([`library/README.txt`](../library/README.txt)) |
 
 Every printed book goes through all these steps: the text a library gives with its scans is not used ([`Version_selection_method.md`](Version_selection_method.md), rule 2). **A manuscript** has its lines found and read by Kraken alone, with its author's line finder Orli, in place of steps 2 to 4.
 

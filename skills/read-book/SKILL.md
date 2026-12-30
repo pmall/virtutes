@@ -18,7 +18,7 @@ The user judges twice, in the viewer: the sample pages, then the whole book. Eve
 3. **Read the sample pages**: `uv run notebooks/<book>/notebook.py`. Give the user the link to `notebooks/<book>/work/viewer/index.html`.
 4. **Correct** what the user points out, in step 5 of the notebook. After a change of `PAGES` or of that step, delete `sample.md5` before running again. Another reading model: delete `work/kraken/`. Again until the user is satisfied; then `status` = `kept` in `catalogue/Pilot_selected_versions.csv`, and commit. If the copy itself is bad: `select-and-download`, step 6.
 5. **Read the whole book**: `PAGES = None`, on a graphics card (`docs/Scan_to_viewer_flow.md`, "Reading a whole book"). The user judges it; correct as in step 4.
-6. **Finish**, when the user says the book is good: `FINISHED = True`, commit and push, run the notebook. Its last step makes a version in `library/<book>/<date>/`. Commit `notebooks/<book>/` and push.
+6. **Finish**, when the user says the book is good: `FINISHED = True`, commit and push, run the notebook. Its last step puts the book into `library/<book>/`. Commit `notebooks/<book>/` and push.
 7. **Store it**: copy `library/<book>/` to the storage, and `library/README.txt` if it has changed; check the copy with `md5sum -c checksums.md5` in its folder (if the storage cannot run it, copy back from it and check that).
 8. **Clean up**, only once the zips are kept in two places and the user agrees: delete `notebooks/<book>/work/` and the zips of `library/<book>/`. The texts stay.
 
@@ -26,4 +26,4 @@ The user judges twice, in the viewer: the sample pages, then the whole book. Eve
 
 1. Copy `library/<book>/` from the storage, if its zips are not here.
 2. `uv run tools/library.py open <book>`: it checks them and unpacks everything into `work/`. No graphics card is needed: the pages are already read.
-3. Correct the notebook, run it, have the user judge, then steps 6 to 8. A new version is made beside the earlier one, which never changes.
+3. Correct the notebook, run it, have the user judge, then steps 6 to 8. The corrected book takes the place of the earlier one, here and in the storage; git keeps what made the earlier one.

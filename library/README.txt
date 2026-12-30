@@ -7,26 +7,23 @@ viewer that shows the two side by side. UCLy, research unit CONFLUENCE.
 WHAT IS HERE
 
 One folder per book, named <work number>_<Work>_<slot>_<editor or place>_<year>. The slot
-says which version it is: original language, English or French.
+says which version it is: original language, English or French. In each folder:
 
-    <book>/
-        sources.zip         the scans, as the library that holds the book delivered them
-        checksums.md5       the checksum of every file, to know whether a copy is intact
-        <date>/             the book as finished that day; take the latest
-            viewer.zip      the book to read: each page beside its text
-            text.txt        the text alone, to read or search
-            text.jsonl      the same text as data: one row per line, with its page and its place
-            reading.zip     not for readers: the raw output of the reading programs, from which
-                            text.jsonl is made; to correct the book without reading it again
-            ORIGIN.txt      where the scans come from, and the exact programs that made the book
+    viewer.zip      the book to read: each page beside its text
+    text.txt        the text alone, to read or search
+    text.jsonl      the same text as data: one row per line, with its page and its place
+    sources.zip     the scans, as the library that holds the book delivered them
+    reading.zip     not for readers: the raw output of the reading programs, from which
+                    text.jsonl is made; to correct the book without reading it again
+    checksums.md5   the checksum of every file, to know whether a copy is intact
+    ORIGIN.txt      where the scans come from, and the exact programs that made the book
 
-A dated folder never changes: a correction makes a new one. A book without a dated folder is
-not finished.
+A book without ORIGIN.txt is not finished.
 
 
 TO READ A BOOK
 
-1. Download viewer.zip from the latest dated folder.
+1. Download viewer.zip.
 2. Unpack it. Do not open it from inside the zip: the pages would not show.
 3. Open index.html in the folder it gives. No internet, nothing to install.
 

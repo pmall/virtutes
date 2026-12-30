@@ -25,7 +25,7 @@ This repository ends with the text of each book, `text.jsonl`. The database and 
 No file tells the progress: such a file is always out of date. Look instead:
 
 - which books are chosen, and judged or not: `status` in `catalogue/Pilot_selected_versions.csv` (`proposed`, then `kept`);
-- which are finished, and in how many versions: the dated lines of `notebooks/<book>/checksums.md5`;
+- which are finished: `text.jsonl` is listed in `notebooks/<book>/checksums.md5`;
 - which are being worked on here: `notebooks/<book>/work/`;
 - what was done last: `git log`;
 - what is not settled: "What is not settled" in `docs/Scan_to_viewer_flow.md`, "Undecided" in `docs/Project_context.md`, "Checked and not checked" in `docs/selection/`.
@@ -59,7 +59,7 @@ Never state the same thing in two places: link to it. Do not write dates, progre
 - **Never install anything without asking.** Python and its packages go through `uv` only (`README.md`, "Setting up"); run scripts with `uv run`.
 - **`source/` is read-only.** Never modify, rename, unpack in place or delete what a library delivered.
 - **What a notebook makes is never edited by hand** (`work/`, `library/`): change the notebook and run it again.
-- **Only the user decides** that a book is finished (`FINISHED = True`), and that a `work/` folder or a zip of `library/` is deleted. A version in the library never changes.
+- **Only the user decides** that a book is finished (`FINISHED = True`), and that a `work/` folder or a zip of `library/` is deleted.
 - **Every fix proper to a book goes in its notebook, and only the user judges a reading, in the viewer**: `docs/Scan_to_viewer_flow.md`, "The rules".
 - **Looking at page images is costly.** Before any step that looks at images, say how many it will take and wait for the go-ahead; one book at a time.
 - `catalogue/Pilot_works_all_versions.csv` is not modified.

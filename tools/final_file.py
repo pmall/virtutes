@@ -30,8 +30,8 @@ In a notebook:
 
 The checksum of the sample pages is kept in git, in notebooks/<book>/sample.md5: recorded the
 first time, compared at every later run. It changes whenever the pages read or the book's own
-step change: delete sample.md5 to record the new one. A whole book is compared with its last
-version in the library (tools/library.py); before the first one, check() answers "not finished".
+step change: delete sample.md5 to record the new one. A whole book is compared with the
+one in the library (tools/library.py); if there is none, check() answers "not finished".
 
 alto_lines() gives the lines of an ALTO file as the tool wrote them: the starting point of a
 book's step, which decides what each block and line is called and what is fixed.
@@ -145,11 +145,9 @@ def check(book, pages=None):
     "not finished"."""
     found = checksum(work_dir(book) / FILE)
     if pages is None:
-        from library import recorded, versions
-        known = versions(book)
-        if not known:
-            return "not finished"
-        return "same" if recorded(book)[f"{known[-1]}/{FILE}"] == found else "different"
+        from library import recorded
+        known = recorded(book).get(FILE)
+        return "not finished" if known is None else "same" if known == found else "different"
     path = notebook_dir(book) / SAMPLE
     if not path.exists():
         path.write_text(found + "\n", encoding="utf-8")

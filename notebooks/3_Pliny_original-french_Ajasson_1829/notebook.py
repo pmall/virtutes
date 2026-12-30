@@ -139,7 +139,7 @@ def _(BOOK, PAGES, layouts, readings):
     checksum = write(BOOK, rows)
     # The checksum of the sample pages: recorded in sample.md5 the first time, compared
     # afterwards. After a change of PAGES or of this step, delete that file to record anew.
-    # A whole book is compared with its last version in the library (checksums.md5).
+    # A whole book is compared with the one in the library (checksums.md5).
     recorded = check(BOOK, PAGES)
     return checksum, recorded, rows
 
@@ -161,7 +161,7 @@ def _(BOOK, ROOT, TITLE, checksum, mo, recorded, rows):
 @app.cell
 def _(BOOK, FINISHED, PAGES, index, mo):
     # Step 7. The end of the work: the scans, the viewer, the readings and the text are packed
-    # with their checksums into library/, as a new version (tools/library.py).
+    # with their checksums into library/ (tools/library.py).
     from library import finish
 
     _said = finish(BOOK, PAGES) if FINISHED and index else "Not finished: `FINISHED` is `False`."

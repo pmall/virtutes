@@ -6,26 +6,25 @@ skills/read-book/SKILL.md. Nothing else writes in library/.
 
 Usage, from the workspace folder:
     uv run tools/library.py scans <book>             pack the scans, once downloaded and verified
-    uv run tools/library.py open <book> [<version>]  unpack a finished book into its work folder
-                                                     (the last version if none is given)
+    uv run tools/library.py open <book>              unpack a finished book into its work folder
     uv run tools/library.py check [<book>]           compare what is in library/ with the
                                                      checksums kept in git
 
 A book is finished by its notebook, whose last step calls
     from library import finish
     finish(BOOK, PAGES)
-It packs the work folder as a new version, library/<book>/<date>/. It stops if the notebook or
-the tools are not committed and pushed, since ORIGIN.txt names the commit. If nothing changed
-since the last version, it makes none.
+It packs the work folder into library/<book>/. It stops if the notebook or the tools are not
+committed and pushed, since ORIGIN.txt names the commit. A corrected book takes the place of the
+earlier one; if nothing changed, nothing is written.
 
-The checksums of everything ever put in the library for a book are in
-notebooks/<book>/checksums.md5, in git, with a copy in library/<book>/. A version never changes:
-a correction makes another one. sources.zip is common to all of them.
+The checksums of the files are in notebooks/<book>/checksums.md5, in git, with a copy in
+library/<book>/. What the book was before a correction is in the history of git: its notebook,
+its tools and its checksums.
 
 Every file is read back from its zip and compared with the original. The same files always
 give the same zip.
 """
-import datetime, hashlib, shutil, subprocess, sys, zipfile
+import hashlib, shutil, subprocess, sys, zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -53,12 +52,6 @@ def record(book, sums):
     for folder in (notebook_dir(book), library_dir(book)):
         folder.mkdir(parents=True, exist_ok=True)
         (folder / SUMS).write_text(text, encoding="utf-8")
-
-
-def versions(book):
-    """The versions of a finished book, the last one last."""
-    found = {n.split("/")[0] for n in recorded(book) if "/" in n}
-    return sorted(found, key=lambda v: (v[:10], int(v[11:] or 1)))
 
 
 def pack(files, target):
@@ -120,7 +113,7 @@ def repository():
 
 
 def finish(book, pages=None):
-    """Put the work folder into the library as a new version; return a sentence that says so."""
+    """Put the work folder into the library; return a sentence that says what was done."""
     from final_file import read
     if pages is not None:
         sys.exit("only a whole book is finished: set PAGES = None")
@@ -141,23 +134,21 @@ def finish(book, pages=None):
     for text in TEXTS:
         shutil.copyfile(work / text, new / text)
     made = {n: md5(new / n) for n in CONTENT}
-    sums, before = recorded(book), versions(book)
-    if before and all(sums.get(f"{before[-1]}/{n}") == s for n, s in made.items()):
+    if all(recorded(book).get(n) == s for n, s in made.items()):
         shutil.rmtree(new)
-        return f"{book}: nothing changed since version {before[-1]}, no new version made"
+        return f"{book}: the same as already finished, nothing written"
 
-    today = datetime.date.today().isoformat()
-    same_day = sum(v.startswith(today) for v in before)
-    version = f"{today}-{same_day + 1}" if same_day else today
-    origin = [f"book: {book}", f"version: {version}", f"repository: {repository()}", f"commit: {commit}",
-              f"made by: notebooks/{book}/notebook.py", "scans, in ../sources.zip:"]
+    origin = [f"book: {book}", f"repository: {repository()}", f"commit: {commit}",
+              f"made by: notebooks/{book}/notebook.py", f"scans, in {SCANS}:"]
     origin += [f"    {name}  {row['address']}" for name, row in listed(book).items()]
     (new / "ORIGIN.txt").write_text("\n".join(origin) + "\n", encoding="utf-8")
     made["ORIGIN.txt"] = md5(new / "ORIGIN.txt")
-    new.rename(library_dir(book) / version)
-    record(book, {**sums, **{f"{version}/{n}": s for n, s in made.items()}})
+    for n in made:
+        (new / n).replace(library_dir(book) / n)
+    new.rmdir()
+    record(book, {**recorded(book), **made})
     (notebook_dir(book) / "sample.md5").unlink(missing_ok=True)   # the whole book has its own checksums
-    return f"{book}: version {version} is in library/. Now commit notebooks/{book}/"
+    return f"{book}: finished, in library/. Now commit notebooks/{book}/"
 
 
 def check(book):
@@ -175,34 +166,29 @@ def check(book):
     return len(wrong)
 
 
-def open_book(book, version=None):
+def open_book(book):
     """Unpack a finished book into its work folder, which must not exist."""
     work, folder, sums = work_dir(book), library_dir(book), recorded(book)
     if work.exists():
         sys.exit(f"notebooks/{book}/work/ exists already: it may hold work in progress")
-    known = versions(book)
-    version = version or (known[-1] if known else None)
-    if version and version not in known:
-        sys.exit(f"no version {version}; there are: {', '.join(known) or 'none'}")
-    wanted = [SCANS] + ([f"{version}/{n}" for n in CONTENT] if version else [])
-    for n in wanted:
-        if n not in sums:
-            sys.exit(f"{n} was never put in the library")
+    if SCANS not in sums:
+        sys.exit(f"{book} was never put in the library")
+    finished = "text.jsonl" in sums
+    for n in (SCANS, *CONTENT) if finished else (SCANS,):
         if not (folder / n).is_file():
             sys.exit(f"library/{book}/{n} is not here: bring it back from the storage")
         if md5(folder / n) != sums[n]:
-            sys.exit(f"library/{book}/{n} is damaged: bring it back from the storage")
+            sys.exit(f"library/{book}/{n} is not the file listed in git: bring it back from the storage")
     with zipfile.ZipFile(folder / SCANS) as z:
         z.extractall(source_dir(book))
-    if version:
-        with zipfile.ZipFile(folder / version / "reading.zip") as z:
-            z.extractall(work)
-        with zipfile.ZipFile(folder / version / "viewer.zip") as z:
-            z.extractall(work)
+    if finished:
+        for name in ("reading.zip", "viewer.zip"):
+            with zipfile.ZipFile(folder / name) as z:
+                z.extractall(work)
         (work / book).rename(work / "viewer")
         for text in TEXTS:
-            shutil.copyfile(folder / version / text, work / text)
-    print(f"notebooks/{book}/work/: {'version ' + version if version else 'the scans only'}")
+            shutil.copyfile(folder / text, work / text)
+    print(f"notebooks/{book}/work/: {'the finished book' if finished else 'the scans only'}")
 
 
 def main(argv):
@@ -213,8 +199,8 @@ def main(argv):
     if command == "scans" and len(rest) == 1:
         scans(rest[0])
         print(f"library/{rest[0]}/{SCANS}: recorded. Commit notebooks/{rest[0]}/{SUMS}")
-    elif command == "open" and len(rest) in (1, 2):
-        open_book(*rest)
+    elif command == "open" and len(rest) == 1:
+        open_book(rest[0])
     elif command == "check" and len(rest) < 2:
         books = rest or sorted(p.name for p in (ROOT / "library").iterdir() if p.is_dir())
         sys.exit(1 if sum([check(b) for b in books]) else 0)

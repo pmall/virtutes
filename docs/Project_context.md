@@ -100,7 +100,7 @@ Proposals, read only in part by the team; not decisions.
 - **Scan**: pictures of the pages of a book, as opposed to a **typed text**, a text available as characters.
 - **Library**: in the documents, an institution that holds books; `library/` is the project's own folder of books.
 - **Sample pages**: a few pages of a book, read to judge the result before reading the whole book.
-- **Finished book**: a book judged good and put in `library/`. Each correction makes a new, dated version of its files; the earlier ones do not change.
+- **Finished book**: a book judged good and put in `library/`.
 - **Final file**: `text.jsonl`, the one file that holds the text of a version, line by line, each line with its page and its place on the image.
 - **Use record**: one statement that one plant, used one way, has one effect, with its quotation.
 - **Emic / etic**: in the text's own terms / in modern scientific terms.

@@ -31,7 +31,7 @@ notebooks/<book>/
     notebook.py              every step, from the scans to the library
     sources.csv              the scans: name, size, checksum, address
     sample.md5               before the book is finished: the checksum of the text of the sample pages
-    checksums.md5            every file put in the library for this book, with its checksum
+    checksums.md5            the files of the book in the library, with their checksums
     work/                    everything in progress, not in git
         source/                  the scans, as the holding library delivered them
         pages/                   the page images without loss, large; made again when needed
@@ -40,7 +40,7 @@ notebooks/<book>/
         text.jsonl, text.txt     the final file, and the same text for reading
 ```
 
-**One rule: a book is worked on in its `work/` folder, and only finished things enter `library/`.** The last step of the notebook puts them there ([`tools/library.py`](../tools/library.py)): packed, checksummed, in a folder named by the date, which never changes. A correction makes another version beside it. What such a folder holds: [`library/README.txt`](../library/README.txt).
+**One rule: a book is worked on in its `work/` folder, and only finished things enter `library/`.** The last step of the notebook puts them there ([`tools/library.py`](../tools/library.py)): packed and checksummed. A corrected book takes the place of the earlier one, which git allows to make again. What the folder holds: [`library/README.txt`](../library/README.txt).
 
 `library/` is a passage between this folder and the storage, not a complete copy: a book that is stored can be deleted from it, and brought back to be worked on again. The procedure, both ways: [`skills/read-book/SKILL.md`](../skills/read-book/SKILL.md).
 
